@@ -419,6 +419,21 @@
       let dtmfOn = true;
       let timerId = null;
       let smsTimer = null;
+      let idleTimer = null;
+      const pinAttempts = new Map(); // { farmerId: { count, lockedUntil } }
+      const MAX_PIN_TRIES = 3;
+      const LOCKOUT_MS = 60000;
+      const IDLE_TIMEOUT_MS = 5 * 60 * 1000;
+      function resetIdleTimer() {
+        clearTimeout(idleTimer);
+        if (!call.active) return;
+        idleTimer = setTimeout(() => {
+          if (call.active) {
+            speak("Call ended due to inactivity for your security.");
+            setTimeout(hangup, 1200);
+          }
+        }, IDLE_TIMEOUT_MS);
+      }
 
       const call = {
         active: false, phase: "idle", lang: "en", input: "",
@@ -727,6 +742,7 @@
         if (!call.active) return;
         call.active = false; call.phase = "idle"; call.input = ""; call.support = false;
         clearInterval(timerId);
+        clearTimeout(idleTimer);
         window.speechSynthesis?.cancel();
         $("#tts-wave").classList.remove("speaking");
         addLine("sys", "Call ended");
@@ -824,6 +840,7 @@
       function press(k) {
         playDtmf(k);
         if (!call.active) return;
+        resetIdleTimer();
         if (window.speechSynthesis?.speaking) window.speechSynthesis.cancel();
         if (k === "*" && call.phase !== "support") { if (call.lastText) speak(call.lastText); return; }
         if (k === "0" && call.farmer && !["fid", "phone", "quantity"].includes(call.phase)) { menu(); return; }
@@ -849,8 +866,30 @@
           if (!/^\d$/.test(k)) return;
           call.input = (call.input + k).slice(0, 4); renderPhone();
           if (call.input.length === 4) {
-            addLine("you", "••••" + call.input);
-            if (call.input !== String(call.farmer.phone || "").slice(-4)) { call.input = ""; speak(prompt("badPhone")); setPhase("phone"); return; }
+            const rec = pinAttempts.get(call.farmer.id) || { count: 0, lockedUntil: 0 };
+            if (Date.now() < rec.lockedUntil) {
+              const secs = Math.ceil((rec.lockedUntil - Date.now()) / 1000);
+              addLine("sys", `Security lock: retry in ${secs}s`);
+              speak(`Too many wrong attempts. Please wait ${secs} seconds or press 6 for an officer.`);
+              call.input = ""; renderPhone(); return;
+            }
+            addLine("you", "•••• (masked)");
+            if (call.input !== String(call.farmer.phone || "").slice(-4)) {
+              rec.count += 1;
+              if (rec.count >= MAX_PIN_TRIES) {
+                rec.lockedUntil = Date.now() + LOCKOUT_MS;
+                rec.count = 0;
+                pinAttempts.set(call.farmer.id, rec);
+                addLine("sys", "Account locked 60s (3 failed PINs)");
+                speak("Too many wrong attempts. This ID is locked for 60 seconds for your security.");
+                call.input = ""; setPhase("fid"); return;
+              }
+              pinAttempts.set(call.farmer.id, rec);
+              const left = MAX_PIN_TRIES - rec.count;
+              addLine("sys", `Invalid PIN (${left} attempt${left === 1 ? "" : "s"} left)`);
+              call.input = ""; speak(prompt("badPhone")); setPhase("phone"); return;
+            }
+            pinAttempts.delete(call.farmer.id);
             addLine("sys", `Verified: ${call.farmer.name}`);
             menu();
           }
@@ -859,7 +898,7 @@
         if (call.phase === "quantity") {
           if (k === "#") {
             const n = Number(call.input);
-            if (!(n > 0)) { speak(prompt("quantity")); call.input = ""; renderPhone(); return; }
+            if (!(n > 0 && n <= 10000)) { speak("Please enter a valid quantity between 1 and 10000 quintals."); call.input = ""; renderPhone(); return; }
             addLine("you", `${n} quintals`);
             call.quantity = n; setPhase("center"); speak(prompt("center", call.farmer)); return;
           }
