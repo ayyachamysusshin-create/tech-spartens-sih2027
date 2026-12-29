@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1611">
+  <title>Kisan Helpline — Farmer IVR Call · SIH26032 · TECH SPARTENS</title>
+  <meta name="description" content="Smart India Hackathon 2026 (SIH26032) — Team TECH SPARTENS. Clean farmer-facing IVR voice call simulator synced automatically with the Officials Portal via Supabase.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1611;
+      --panel: #161f18;
+      --panel-2: #1c271f;
+      --line: #2d3b30;
+      --line-strong: #415445;
+      --text: #f3f2e8;
+      --muted: #9eaa99;
+      --amber: #ecc86c;
+      --amber-wash: rgba(236, 200, 108, 0.14);
+      --green: #6ad18c;
+      --green-wash: rgba(106, 209, 140, 0.14);
+      --blue: #7ab8f0;
+      --red: #e57167;
+      --screen: #0a100c;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh;
+      background: radial-gradient(ellipse at 50% -12%, #243628 0, transparent 48%), var(--bg);
+      color: var(--text); font: 14px/1.5 var(--sans);
+    }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .mono { font-family: var(--mono); }
+
+    /* Ribbon */
+    .ribbon {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding: 7px 20px; background: #132519; border-bottom: 1px solid #294230;
+      font-size: 11px; letter-spacing: 0.02em;
+    }
+    .ribbon-left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .ribbon-tag {
+      padding: 2px 8px; border-radius: 99px;
+      background: var(--amber-wash); border: 1px solid rgba(236, 200, 108, 0.35);
+      color: var(--amber); font: 700 10px var(--mono);
+    }
+    .ribbon strong { color: #d5f2cb; }
+    .sync-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 9px; border-radius: 99px;
+      border: 1px solid rgba(255,255,255,0.16); background: rgba(0,0,0,0.22);
+      font: 600 10px var(--mono); color: #b9cbb9;
+    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #8fa08e; }
+    .sync-badge.live { border-color: rgba(106,209,140,.4); color: var(--green); background: var(--green-wash); }
+    .sync-badge.live .sync-dot { background: var(--green); box-shadow: 0 0 8px rgba(106,209,140,.85); }
+
+    .page { max-width: 1020px; margin: 0 auto; padding: 28px 20px 52px; }
+
+    /* Header */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+      padding-bottom: 18px; margin-bottom: 26px; border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px;
+      border: 1px solid #596949; border-radius: 14px;
+      background: linear-gradient(145deg, #253420, #162014);
+      color: var(--amber); font-size: 20px;
+    }
+    .eyebrow { font: 10.5px/1.2 var(--mono); letter-spacing: 0.13em; text-transform: uppercase; color: var(--amber); }
+    h1 { font: clamp(23px, 3vw, 31px)/1.1 var(--serif); font-weight: 500; letter-spacing: -0.025em; margin: 4px 0 0; }
+    .header-meta { font: 11px/1.5 var(--mono); color: var(--muted); text-align: right; }
+
+    /* Centered 2-column Call Layout */
+    .layout {
+      display: grid; grid-template-columns: 396px minmax(280px, 1fr);
+      gap: 34px; align-items: start;
+    }
+
+    /* Phone Simulator */
+    .phone-wrap { display: flex; justify-content: center; }
+    .phone {
+      width: min(100%, 392px); border: 1px solid #485445; border-radius: 42px; padding: 12px;
+      background: linear-gradient(155deg, #2d372d, #131914 28%, #0f1410);
+      box-shadow: 0 32px 80px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.1);
+      position: relative;
+    }
+    .phone::before {
+      content: ""; position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+      width: 68px; height: 7px; border-radius: 8px; background: #070b08; z-index: 2;
+    }
+    .screen {
+      border-radius: 31px; overflow: hidden; background: var(--screen);
+      border: 1px solid #263127; display: flex; flex-direction: column;
+    }
+    .screen-top {
+      height: 36px; padding: 12px 20px 0;
+      display: flex; justify-content: space-between; font: 10px var(--mono); color: #b7c2b2;
+    }
+    .screen-content { padding: 12px 18px 20px; display: flex; flex-direction: column; }
+    .call-head { text-align: center; border-bottom: 1px solid #1f2a20; padding-bottom: 12px; }
+    .call-caption { font: 9.5px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: #7e8d7a; }
+    .helpline { font: 23px var(--serif); letter-spacing: 0.04em; margin: 2px 0; color: #f6f4e8; }
+    .call-state { display: inline-flex; align-items: center; gap: 7px; font: 11px var(--mono); color: #96a491; }
+    .pulse { width: 7px; height: 7px; border-radius: 50%; background: #5a6655; }
+    .pulse.live { background: var(--green); box-shadow: 0 0 10px rgba(106,209,140,.85); }
+    .call-time { color: var(--amber); margin-left: 5px; }
+
+    .audio-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin: 10px 0 6px; font: 9.5px var(--mono); color: #849480;
+      text-transform: uppercase; letter-spacing: 0.1em;
+    }
+    .wave { display: inline-flex; align-items: center; gap: 2px; height: 14px; }
+    .wave i { display: block; width: 2.5px; height: 4px; border-radius: 2px; background: var(--amber); opacity: 0.3; }
+    .wave.speaking i { opacity: 1; animation: eq 0.65s ease-in-out infinite alternate; }
+    .wave.speaking i:nth-child(2) { animation-delay: 0.15s; }
+    .wave.speaking i:nth-child(3) { animation-delay: 0.3s; }
+    .wave.speaking i:nth-child(4) { animation-delay: 0.45s; }
+    @keyframes eq { to { height: 13px; } }
+
+    .transcript {
+      height: 215px; overflow-y: auto; scrollbar-color: #3f4d3d transparent;
+      padding: 6px 2px 10px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .line { max-width: 95%; font-size: 12px; line-height: 1.5; }
+    .line .who { display: block; color: #8e9c88; font: 9px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1px; }
+    .line.ivr { align-self: flex-start; border-left: 2px solid var(--amber); padding-left: 8px; }
+    .line.you { align-self: flex-end; text-align: right; border-right: 2px solid var(--green); padding-right: 8px; color: #d5f0dd; }
+    .line.sys { align-self: center; text-align: center; font: 10px var(--mono); color: var(--blue); padding: 2px 8px; background: rgba(122,184,240,0.12); border-radius: 99px; }
+    .blank-transcript { color: #677562; font-size: 12px; padding: 22px 6px; text-align: center; }
+
+    .display-input {
+      height: 40px; border: 1px solid #2b382c; background: #101711; border-radius: 10px;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 11px;
+      margin: 4px 0 10px; color: var(--amber); font: 14px var(--mono);
+    }
+    .display-input small { color: #758470; font: 9px var(--mono); letter-spacing: 0.08em; }
+    .back-key { border: 0; background: none; color: var(--muted); font: 13px var(--mono); padding: 2px 5px; }
+    .back-key:hover { color: var(--text); }
+
+    .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .key {
+      height: 48px; border: 1px solid #303c30; border-radius: 12px;
+      background: linear-gradient(180deg, #1f2920, #161e17);
+      font: 19px var(--mono); transition: transform 0.09s, border-color 0.12s, background 0.12s;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .key:hover { border-color: #778764; background: #263327; }
+    .key:active { transform: scale(0.95); }
+    .key small { font: 8px var(--mono); color: #7f8e79; letter-spacing: 0.12em; margin-top: -2px; }
+
+    .call-controls { display: flex; gap: 8px; margin-top: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 36px; padding: 7px 13px; border: 1px solid transparent; border-radius: 10px;
+      background: var(--green); color: #0e1d13; font-size: 12.5px; font-weight: 700;
+      transition: filter 0.14s, transform 0.12s, border-color 0.14s;
+    }
+    .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+    .btn.secondary { background: var(--panel-2); border-color: var(--line-strong); color: var(--text); }
+    .btn.secondary:hover { border-color: var(--amber); }
+    .btn.ghost { background: transparent; border-color: var(--line); color: var(--muted); }
+    .btn.ghost:hover { color: var(--text); background: var(--panel-2); }
+    .btn.danger { background: #7f3a34; color: #ffebe8; }
+    .btn.xs { min-height: 26px; padding: 3px 9px; font-size: 11px; border-radius: 7px; }
+    .control-call { flex: 1; height: 44px; }
+
+    .mini-toolbar { display: flex; justify-content: space-between; gap: 6px; margin-top: 10px; }
+    .support-card {
+      display: none; border: 1px solid #35473b; border-radius: 12px; padding: 11px 12px;
+      background: #142018; margin-top: 10px; font-size: 11.5px;
+    }
+    .support-card.show { display: block; }
+    .support-card strong { display: block; font: 15px var(--serif); color: var(--amber); }
+
+    /* Right Column: Clean Call Guide Only */
+    .guide-col { display: grid; gap: 16px; }
+    .card {
+      border: 1px solid var(--line); border-radius: 18px;
+      background: linear-gradient(155deg, var(--panel), #131a15); padding: 20px;
+    }
+    .kicker { font: 10px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber); margin-bottom: 6px; }
+    .card h2 { margin: 0 0 8px; font: 23px/1.15 var(--serif); font-weight: 500; }
+    .card h3 { margin: 0 0 10px; font: 17px var(--serif); font-weight: 500; }
+    .card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .steps { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 11px; }
+    .steps li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; font-size: 12.5px; color: #c7cebf; }
+    .steps .num {
+      display: grid; place-items: center; width: 22px; height: 22px;
+      border-radius: 50%; border: 1px solid #4d5c46; font: 10px var(--mono); color: var(--amber);
+    }
+    .lang-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .lang-chip {
+      border: 1px solid var(--line-strong); color: #cbd5c5; background: var(--panel-2);
+      border-radius: 99px; padding: 5px 11px; font: 11px var(--mono);
+    }
+
+    .farmer-quick-list { display: grid; gap: 9px; margin-top: 12px; }
+    .qf-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2);
+    }
+    .qf-row strong { display: block; font-size: 13px; }
+    .qf-row .mono { color: var(--amber); font-size: 11px; }
+    .qf-row small { color: var(--muted); font-size: 10.5px; }
+
+    .note {
+      border-left: 2px solid var(--amber); padding: 4px 0 4px 12px;
+      color: var(--muted); font-size: 11.5px; line-height: 1.55;
+    }
+
+    /* SMS Toast Notification */
+    .sms-toast {
+      position: fixed; right: 20px; top: 56px; z-index: 60;
+      width: min(340px, calc(100vw - 32px)); padding: 14px 16px;
+      background: #f4f2e6; color: #19221b; border-radius: 15px;
+      box-shadow: 0 20px 46px rgba(0,0,0,.55); border: 1px solid #e1dbc4;
+      opacity: 0; transform: translateY(-10px); pointer-events: none; transition: 0.22s ease;
+    }
+    .sms-toast.show { opacity: 1; transform: translateY(0); }
+    .sms-toast .stitle { font: 700 10px var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: #5c6855; margin-bottom: 4px; }
+    .sms-toast .sbody { font-size: 12px; line-height: 1.45; white-space: pre-wrap; }
+
+    .footer {
+      margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      color: var(--muted); font: 10.5px var(--mono);
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; gap: 26px; }
+      .header-meta { text-align: left; }
+    }
+    @media (max-width: 480px) {
+      .page { padding: 16px 12px 36px; }
+      .qf-row { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+  <div class="ribbon">
+    <div class="ribbon-left">
+      <span class="ribbon-tag">SIH 2026 · SIH26032</span>
+      <strong>TEAM TECH SPARTENS</strong>
+      <span>From Farm to Procurement — Powered by Agri Stack</span>
+    </div>
+    <span class="sync-badge" id="sync-badge"><i class="sync-dot"></i><span id="sync-text">Local Mode</span></span>
+  </div>
+
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">☎</div>
+        <div>
+          <div class="eyebrow">Farmer Voice Access · No Internet Needed</div>
+          <h1>Kisan Helpline IVR</h1>
+        </div>
+      </div>
+      <div class="header-meta">
+        HELPLINE &nbsp; 1800-425-1551<br>
+        LANGUAGES &nbsp; EN · HI · TA
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- LEFT: CLEAN INTERACTIVE PHONE -->
+      <section class="phone-wrap" aria-label="Farmer IVR phone simulator">
+        <div class="phone">
+          <div class="screen">
+            <div class="screen-top">
+              <span id="phone-clock">09:41</span>
+              <span>●●● 5G ▰</span>
+            </div>
+            <div class="screen-content">
+              <div class="call-head">
+                <div class="call-caption">Crop Procurement Helpline</div>
+                <div class="helpline">1800-425-1551</div>
+                <div class="call-state">
+                  <span class="pulse" id="pulse"></span>
+                  <span id="call-status">Call disconnected</span>
+                  <span class="call-time" id="timer">00:00</span>
+                </div>
+              </div>
+
+              <div class="audio-bar">
+                <span id="lang-badge">EN · READY</span>
+                <div class="wave" id="tts-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              </div>
+
+              <div class="transcript" id="transcript" aria-live="polite">
+                <div class="blank-transcript">Press <strong>Call Helpline</strong> below to start your voice procurement call.</div>
+              </div>
+
+              <div class="display-input">
+                <span id="input-display">—</span>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <small id="input-hint">KEYPAD</small>
+                  <button class="back-key" id="btn-backspace" type="button" title="Backspace" aria-label="Backspace">⌫</button>
+                </div>
+              </div>
+
+              <div class="keys" aria-label="Phone keypad">
+                <button class="key" data-key="1" type="button">1<small>EN</small></button>
+                <button class="key" data-key="2" type="button">2<small>HI / ABC</small></button>
+                <button class="key" data-key="3" type="button">3<small>TA / DEF</small></button>
+                <button class="key" data-key="4" type="button">4<small>GHI</small></button>
+                <button class="key" data-key="5" type="button">5<small>JKL</small></button>
+                <button class="key" data-key="6" type="button">6<small>MNO</small></button>
+                <button class="key" data-key="7" type="button">7<small>PQRS</small></button>
+                <button class="key" data-key="8" type="button">8<small>TUV</small></button>
+                <button class="key" data-key="9" type="button">9<small>WXYZ</small></button>
+                <button class="key" data-key="*" type="button">*<small>REPEAT</small></button>
+                <button class="key" data-key="0" type="button">0<small>MENU</small></button>
+                <button class="key" data-key="#" type="button">#<small>ENTER</small></button>
+              </div>
+
+              <div class="call-controls">
+                <button class="btn control-call" id="call-btn" type="button">● Call Helpline</button>
+                <button class="btn danger control-call" id="end-btn" type="button" disabled>■ End Call</button>
+              </div>
+
+              <div class="mini-toolbar">
+                <button class="btn xs ghost" id="btn-repeat" type="button">↻ Repeat</button>
+                <button class="btn xs ghost" id="btn-tts" type="button">🔊 Voice: ON</button>
+                <button class="btn xs ghost" id="btn-dtmf" type="button">♪ Tone: ON</button>
+              </div>
+
+              <div class="support-card" id="support-card">
+                <strong>Block Procurement Support Desk</strong>
+                <span style="color:var(--muted)">On hold with officer · Press * to exit hold.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: SIMPLE GUIDE ONLY (All Admin Control Lives in Officials Portal) -->
+      <aside class="guide-col">
+        <article class="card">
+          <div class="kicker">Call Flow Guide</div>
+          <h2>Book procurement over a simple phone call</h2>
+          <p>All bookings, cancellations, and reschedules made here are sent <strong>automatically</strong> to the Officials Portal via your shared Supabase database.</p>
+          <ol class="steps">
+            <li><span class="num">1</span><span>Press <strong>Call Helpline</strong>, then select language: <strong>1</strong> English, <strong>2</strong> हिन्दी, or <strong>3</strong> தமிழ்.</span></li>
+            <li><span class="num">2</span><span>Enter your <strong>11-digit Farmer ID</strong> and the <strong>last 4 digits</strong> of your registered mobile number.</span></li>
+            <li><span class="num">3</span><span>Choose from the voice menu: <strong>1</strong> Book slot · <strong>2</strong> Market rate · <strong>3</strong> Slot availability · <strong>4</strong> Reschedule · <strong>5</strong> Cancel · <strong>6</strong> Officer · <strong>7</strong> Exit.</span></li>
+          </ol>
+          <div class="lang-row">
+            <span class="lang-chip">1 · English</span>
+            <span class="lang-chip">2 · हिन्दी</span>
+            <span class="lang-chip">3 · தமிழ்</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>Quick-Dial Registered Farmers</h3>
+          <p>During the <strong>Farmer ID</strong> or <strong>Phone PIN</strong> step, click <strong>Auto-Dial</strong> to type automatically.</p>
+          <div class="farmer-quick-list" id="quick-farmers"></div>
+        </article>
+
+        <div class="note">
+          <strong>Manage everything in the Officials Portal.</strong><br>
+          Adding farmers, editing crop MSP rates, configuring slot capacity, connecting Supabase, and viewing all tokens are controlled exclusively inside <code>crop-booking-portal-sih2026.html</code>. This page is strictly for farmer phone calls.
+        </div>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      <span>SIH 2026 · SIH26032 · TEAM TECH SPARTENS</span>
+      <span>FARMER IVR CLIENT · AUTO-SYNCED WITH OFFICIALS PORTAL</span>
+    </footer>
+  </main>
+
+  <div class="sms-toast" id="sms-toast" role="status" aria-live="polite">
+    <div class="stitle">Simulated SMS · Kisan Helpline</div>
+    <div class="sbody" id="sms-toast-body"></div>
+  </div>
+
+  <script>
+    (() => {
+      const SB_CFG_KEY = "tech_spartens_supabase_cfg";
+      const SLOT_NAMES = { en: ["Morning", "Afternoon", "Evening"], hi: ["सुबह", "दोपहर", "शाम"], ta: ["காலை", "மதியம்", "மாலை"] };
+      const SLOT_TIMES = ["09:00 AM - 12:00 PM", "12:00 PM - 03:00 PM", "03:00 PM - 06:00 PM"];
+      const LANGS = { en: "en-IN", hi: "hi-IN", ta: "ta-IN" };
+      const DEFAULT_CAP = 20;
+
+      // Fallback demo dataset (automatically replaced by live Supabase records when connected via Officials Portal)
+      let crops = [
+        { id: "c1", en: "Paddy (Common)", hi: "धान", ta: "நெல்", base: 2369 },
+        { id: "c2", en: "Wheat", hi: "गेहूं", ta: "கோதுமை", base: 2585 },
+        { id: "c3", en: "Maize", hi: "मक्का", ta: "மக்காச்சோளம்", base: 2400 },
+        { id: "c4", en: "Mustard", hi: "सरसों", ta: "கடுகு", base: 6200 },
+        { id: "c5", en: "Sugarcane (FRP)", hi: "गन्ना", ta: "கரும்பு", base: 355 },
+        { id: "c6", en: "Groundnut", hi: "मूंगफली", ta: "நிலக்கடலை", base: 6783 }
+      ];
+      let farmers = [
+        { id: "10020030001", phone: "9876541001", name: "Savitri Devi", village: "Rampur", district: "Thanjavur", crop: "Paddy (Common)", center: "Shikrapur Procurement Centre", alts: ["Central Mandi", "Kaveri Collection Point"], priority: "Woman Farmer" },
+        { id: "10020030002", phone: "9876541002", name: "Raghunath Paswan", village: "Greenfield", district: "Salem", crop: "Wheat", center: "Central Mandi", alts: ["Shikrapur Procurement Centre", "Kaveri Collection Point"], priority: "Small / Marginal" },
+        { id: "10020030003", phone: "9876541003", name: "Meena Kumari", village: "Kaveri Nagar", district: "Mysuru", crop: "Maize", center: "Kaveri Collection Point", alts: ["Central Mandi", "Shikrapur Procurement Centre"], priority: "Standard" },
+        { id: "10020030004", phone: "9876541004", name: "Nirmal Yadav", village: "Market Road", district: "Nashik", crop: "Mustard", center: "Central Mandi", alts: ["Kaveri Collection Point", "Shikrapur Procurement Centre"], priority: "Senior Citizen" }
+      ];
+      let bookings = [];
+
+      let sbClient = null;
+      let sbChannel = null;
+      let ttsOn = true;
+      let dtmfOn = true;
+      let timerId = null;
+      let smsTimer = null;
+
+      const call = {
+        active: false, phase: "idle", lang: "en", input: "",
+        farmer: null, seconds: 0, selectedDate: "", selectedSlot: 0,
+        quantity: 0, center: "", flow: "book", support: false, lastText: ""
+      };
+
+      const $ = (s, r = document) => r.querySelector(s);
+      const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+      const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+
+      /* Supabase Auto-Connection (Reads Credentials Saved by Officials Portal) */
+      function setSyncBadge(live, text) {
+        const badge = $("#sync-badge");
+        badge.classList.toggle("live", !!live);
+        $("#sync-text").textContent = text;
+      }
+
+      async function pullSharedData() {
+        if (!sbClient) return;
+        try {
+          const [fRes, cRes, bRes] = await Promise.all([
+            sbClient.from("farmers").select("*").order("updated_at", { ascending: false }),
+            sbClient.from("crops").select("*"),
+            sbClient.from("bookings").select("*").order("created_at", { ascending: false })
+          ]);
+          if (fRes.error || cRes.error || bRes.error) return;
+          if (cRes.data && cRes.data.length) {
+            crops = cRes.data.map(r => ({
+              id: r.id, en: r.name_en, hi: r.name_hi || r.name_en, ta: r.name_ta || r.name_en,
+              base: Number(r.base_price || 2000)
+            }));
+          }
+          if (fRes.data && fRes.data.length) {
+            farmers = fRes.data.map(r => ({
+              id: r.id, phone: r.phone || "", name: r.name, village: r.village || "",
+              district: r.district || "", crop: r.crop || "Paddy (Common)",
+              center: r.center || "Central Mandi",
+              alts: ["Central Mandi", "Kaveri Collection Point"],
+              priority: r.priority || "Standard"
+            }));
+          }
+          if (bRes.data) {
+            bookings = bRes.data.map(r => ({
+              id: r.id, farmerId: r.farmer_id || "", farmerName: r.farmer_name,
+              priority: r.priority || "Standard", crop: r.crop, quantity: Number(r.quantity || 0),
+              date: r.booking_date,
+              slot: String(r.slot_label || "").includes("Afternoon") ? 1 : String(r.slot_label || "").includes("Evening") ? 2 : 0,
+              center: r.mandi || "Central Mandi", token: r.token,
+              status: r.status || "Confirmed"
+            }));
+          }
+          renderQuickFarmers();
+          setSyncBadge(true, "Live · Auto-Sync");
+        } catch (e) {}
+      }
+
+      async function pushBookingToSupabase(b) {
+        if (!sbClient) return;
+        try {
+          await sbClient.from("bookings").upsert({
+            id: b.id,
+            token: b.token ? Number(b.token) : null,
+            ref: "IVR-" + (b.token || b.id),
+            farmer_id: farmers.some(f => f.id === b.farmerId) ? b.farmerId : null,
+            farmer_name: b.farmerName,
+            village: call.farmer?.village || "",
+            mandi: b.center,
+            crop: b.crop,
+            quantity: Number(b.quantity || 0),
+            booking_date: b.date,
+            slot_label: SLOT_NAMES.en[b.slot] || "Morning",
+            status: b.status,
+            priority: b.priority || "Standard",
+            source: "IVR"
+          }, { onConflict: "id" });
+          setSyncBadge(true, "Live · Synced");
+        } catch (e) {}
+      }
+
+      async function pushSmsToSupabase(farmerName, message) {
+        if (!sbClient) return;
+        try {
+          await sbClient.from("sms_logs").insert({
+            id: "sms-" + Date.now() + "-" + Math.floor(Math.random() * 999),
+            farmer_name: farmerName,
+            message
+          });
+        } catch (e) {}
+      }
+
+      function initAutoSync() {
+        try {
+          const raw = localStorage.getItem(SB_CFG_KEY);
+          const cfg = raw ? JSON.parse(raw) : null;
+          if (!cfg || !cfg.url || !cfg.key || !window.supabase) {
+            setSyncBadge(false, "Local Mode (Configure in Officials Portal)");
+            return;
+          }
+          sbClient = window.supabase.createClient(cfg.url.trim(), cfg.key.trim());
+          pullSharedData();
+          setInterval(pullSharedData, 6000);
+          sbChannel = sbClient.channel("ivr-call-only-sync")
+            .on("postgres_changes", { event: "*", schema: "public", table: "farmers" }, () => pullSharedData())
+            .on("postgres_changes", { event: "*", schema: "public", table: "crops" }, () => pullSharedData())
+            .on("postgres_changes", { event: "*", schema: "public", table: "bookings" }, () => pullSharedData())
+            .subscribe();
+        } catch (e) {
+          setSyncBadge(false, "Local Mode");
+        }
+      }
+
+      /* DTMF Web Audio */
+      const DTMF = {
+        "1": [697, 1209], "2": [697, 1336], "3": [697, 1477],
+        "4": [770, 1209], "5": [770, 1336], "6": [770, 1477],
+        "7": [852, 1209], "8": [852, 1336], "9": [852, 1477],
+        "*": [941, 1209], "0": [941, 1336], "#": [941, 1477]
+      };
+      let audioCtx = null;
+      function playDtmf(key) {
+        if (!dtmfOn || !DTMF[key]) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const [f1, f2] = DTMF[key];
+          const now = audioCtx.currentTime;
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          gain.connect(audioCtx.destination);
+          [f1, f2].forEach(freq => {
+            const osc = audioCtx.createOscillator();
+            osc.type = "sine"; osc.frequency.setValueAtTime(freq, now);
+            osc.connect(gain); osc.start(now); osc.stop(now + 0.11);
+          });
+        } catch (e) {}
+      }
+
+      /* Prompts */
+      const dict = {
+        welcome: {
+          en: "Welcome to Agri Stack Kisan Helpline! For English, press 1.",
+          hi: "हिंदी के लिए, 2 दबाएं।",
+          ta: "தமிழில் தொடர, 3 அழுத்தவும்."
+        },
+        id: {
+          en: "Please enter your 11-digit Farmer ID using the keypad.",
+          hi: "कृपया कीपैड से अपना 11 अंकों का किसान आईडी दर्ज करें।",
+          ta: "உங்கள் 11 இலக்க விவசாயி ஐடியை உள்ளிடவும்."
+        },
+        badId: {
+          en: "Farmer ID not found. Please check and try again.",
+          hi: "किसान आईडी नहीं मिली। कृपया फिर से प्रयास करें।",
+          ta: "விவசாயி ஐடி கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்."
+        },
+        phone: {
+          en: "For verification, enter the last 4 digits of your registered mobile number.",
+          hi: "सत्यापन के लिए अपने मोबाइल नंबर के अंतिम 4 अंक दर्ज करें।",
+          ta: "சரிபார்ப்பிற்கு கைபேசி எண்ணின் கடைசி 4 இலக்கங்களை உள்ளிடவும்."
+        },
+        badPhone: {
+          en: "Mobile verification failed. Please re-enter the last 4 digits.",
+          hi: "मोबाइल सत्यापन विफल। कृपया अंतिम 4 अंक फिर से दर्ज करें।",
+          ta: "சரிபார்ப்பு தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்."
+        },
+        menu: {
+          en: (f, c) => `Welcome ${f.name} from ${f.village}. Crop: ${c.en}. Press 1 Book Slot, 2 Market Rate, 3 Availability, 4 Reschedule, 5 Cancel, 6 Support Officer, 7 Exit.`,
+          hi: (f, c) => `नमस्कार ${f.name} जी (${f.village})! फसल: ${c.hi}। 1 बुकिंग, 2 मंडी भाव, 3 उपलब्धता, 4 रीशेड्यूल, 5 रद्द, 6 अधिकारी सहायता, 7 बाहर।`,
+          ta: (f, c) => `வணக்கம் ${f.name} (${f.village})! பயிர்: ${c.ta}. 1 பதிவு, 2 விலை, 3 இடம், 4 மாற்றம், 5 ரத்து, 6 உதவி, 7 வெளியேற.`
+        },
+        quantity: {
+          en: "Enter crop quantity in quintals, then press hash (#).",
+          hi: "फसल की मात्रा क्विंटल में दर्ज करें और # दबाएं।",
+          ta: "பயிர் அளவை குவிண்டாலில் உள்ளிட்டு # அழுத்தவும்."
+        },
+        center: {
+          en: f => `Nearest centre is ${f.center}. Press 1 to confirm, or 2 for alternative centre.`,
+          hi: f => `निकटतम केंद्र ${f.center} है। पुष्टि हेतु 1, अन्य केंद्र हेतु 2 दबाएं।`,
+          ta: f => `அருகிலுள்ள மையம் ${f.center}. உறுதிப்படுத்த 1, மாற்ற 2 அழுத்தவும்.`
+        },
+        slot: {
+          en: "Choose time window: 1 Morning, 2 Afternoon, or 3 Evening.",
+          hi: "समय चुनें: 1 सुबह, 2 दोपहर, या 3 शाम।",
+          ta: "நேரம்: 1 காலை, 2 மதியம், 3 மாலை."
+        },
+        full: {
+          en: "Slot is full. Press 1 to join waitlist, or 2 to choose another date.",
+          hi: "स्लॉट भरा है। प्रतीक्षा सूची के लिए 1 या दूसरी तारीख के लिए 2 दबाएं।",
+          ta: "இடம் நிரம்பிவிட்டது. காத்திருப்புக்கு 1 அல்லது வேறு தேதிக்கு 2."
+        },
+        existing: {
+          en: "You already have an active booking. Press 1 to reschedule, or 2 for menu.",
+          hi: "आपकी सक्रिय बुकिंग मौजूद है। रीशेड्यूल हेतु 1 या मेनू हेतु 2 दबाएं।",
+          ta: "செயலில் உள்ள பதிவு உள்ளது. மாற்ற 1 அல்லது பட்டியலுக்கு 2."
+        },
+        cancel: {
+          en: b => `Cancel booking for ${b.date} (${SLOT_NAMES.en[b.slot]})? Press 1 confirm, 2 menu.`,
+          hi: b => `${b.date} की बुकिंग रद्द करें? पुष्टि हेतु 1, मेनू हेतु 2 दबाएं।`,
+          ta: b => `${b.date} பதிவை ரத்து செய்யவா? உறுதிப்படுத்த 1, பட்டியலுக்கு 2.`
+        },
+        support: {
+          en: "Connecting to Block Procurement Support Desk. Press * to end hold.",
+          hi: "ब्लॉक खरीद सहायता केंद्र से जोड़ा जा रहा है। समाप्त करने हेतु * दबाएं।",
+          ta: "வட்டார கொள்முதல் உதவி மையத்துடன் இணைக்கப்படுகிறது. முடிக்க * அழுத்தவும்."
+        },
+        exit: {
+          en: "Press 1 to end call, or 2 to return to the main menu.",
+          hi: "कॉल समाप्त हेतु 1, मेनू हेतु 2 दबाएं।",
+          ta: "அழைப்பை முடிக்க 1, பட்டியலுக்கு 2."
+        },
+        closing: {
+          en: "Thank you for calling the Agri Stack Kisan Helpline. Have a great harvest!",
+          hi: "एग्री स्टैक किसान हेल्पलाइन पर कॉल करने के लिए धन्यवाद!",
+          ta: "அக்ரி ஸ்டாக் உழவர் உதவி எண்ணை அழைத்ததற்கு நன்றி!"
+        }
+      };
+
+      const findCrop = f => crops.find(c => c.en.toLowerCase() === String(f?.crop || "").toLowerCase()) || crops[0];
+      const dates = () => Array.from({ length: 5 }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); return d.toISOString().slice(0, 10); });
+      const fmtDate = (d, l = call.lang) => new Date(`${d}T12:00:00`).toLocaleDateString(LANGS[l], { weekday: "short", month: "short", day: "numeric" });
+      const prompt = (k, a, b) => { const v = dict[k][call.lang]; return typeof v === "function" ? v(a, b) : v; };
+
+      function showSms(text, farmerName) {
+        $("#sms-toast-body").textContent = text;
+        $("#sms-toast").classList.add("show");
+        clearTimeout(smsTimer);
+        smsTimer = setTimeout(() => $("#sms-toast").classList.remove("show"), 6000);
+        if (farmerName) pushSmsToSupabase(farmerName, text);
+      }
+
+      function addLine(who, text) {
+        const tr = $("#transcript");
+        if (tr.querySelector(".blank-transcript")) tr.innerHTML = "";
+        const div = document.createElement("div");
+        div.className = `line ${who}`;
+        if (who !== "sys") {
+          const sp = document.createElement("span");
+          sp.className = "who";
+          sp.textContent = who === "you" ? "You" : "IVR Assistant";
+          div.append(sp);
+        }
+        div.append(document.createTextNode(text));
+        tr.append(div);
+        tr.scrollTop = tr.scrollHeight;
+      }
+
+      function speak(text, lang = call.lang) {
+        call.lastText = text;
+        addLine("ivr", text);
+        if (!ttsOn || !("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = LANGS[lang] || "en-IN";
+        u.rate = 0.94;
+        const v = window.speechSynthesis.getVoices().find(x => x.lang === u.lang) || window.speechSynthesis.getVoices().find(x => x.lang.startsWith(lang));
+        if (v) u.voice = v;
+        u.onstart = () => $("#tts-wave").classList.add("speaking");
+        u.onend = () => $("#tts-wave").classList.remove("speaking");
+        u.onerror = () => $("#tts-wave").classList.remove("speaking");
+        window.speechSynthesis.speak(u);
+      }
+
+      function setPhase(p) {
+        call.phase = p; call.input = "";
+        $("#input-hint").textContent = p === "fid" ? "11-DIGIT ID" : p === "phone" ? "LAST 4 DIGITS" : p === "quantity" ? "QTY + # KEY" : "KEYPAD";
+        renderPhone();
+      }
+
+      function renderPhone() {
+        $("#call-status").textContent = call.active ? (call.support ? "Hold · Support Desk" : "Active call") : "Call disconnected";
+        $("#pulse").classList.toggle("live", call.active);
+        $("#timer").textContent = `${String(Math.floor(call.seconds / 60)).padStart(2, "0")}:${String(call.seconds % 60).padStart(2, "0")}`;
+        $("#call-btn").disabled = call.active;
+        $("#end-btn").disabled = !call.active;
+        $("#lang-badge").textContent = call.active ? `${call.lang.toUpperCase()} · ${call.phase.toUpperCase()}` : `${call.lang.toUpperCase()} · READY`;
+        $("#input-display").textContent = call.input || "—";
+        $("#btn-tts").textContent = ttsOn ? "🔊 Voice: ON" : "🔇 Voice: OFF";
+        $("#btn-dtmf").textContent = dtmfOn ? "♪ Tone: ON" : "♪ Tone: OFF";
+        $("#support-card").classList.toggle("show", call.support);
+      }
+
+      function renderQuickFarmers() {
+        $("#quick-farmers").innerHTML = farmers.slice(0, 5).map(f => `
+          <div class="qf-row">
+            <div>
+              <strong>${esc(f.name)}</strong>
+              <div class="mono">ID: ${esc(f.id)} · PIN: ${esc(String(f.phone || "").slice(-4))}</div>
+              <small>${esc(f.village)} · ${esc(f.crop)} · ${esc(f.priority)}</small>
+            </div>
+            <button class="btn xs secondary" data-autodial="${esc(f.id)}" type="button">Auto-Dial</button>
+          </div>
+        `).join("");
+      }
+
+      function startCall() {
+        if (call.active) return;
+        call.active = true; call.seconds = 0; call.lang = "en"; call.farmer = null; call.support = false;
+        $("#transcript").innerHTML = "";
+        setPhase("lang");
+        timerId = setInterval(() => { call.seconds++; renderPhone(); }, 1000);
+        addLine("sys", "Connected to 1800-425-1551");
+        speak(`${dict.welcome.en} ${dict.welcome.hi} ${dict.welcome.ta}`, "en");
+      }
+
+      function hangup() {
+        if (!call.active) return;
+        call.active = false; call.phase = "idle"; call.input = ""; call.support = false;
+        clearInterval(timerId);
+        window.speechSynthesis?.cancel();
+        $("#tts-wave").classList.remove("speaking");
+        addLine("sys", "Call ended");
+        renderPhone();
+      }
+
+      const activeBooking = () => bookings.find(b => b.farmerId === call.farmer?.id && (b.status === "Confirmed" || b.status === "Waitlisted"));
+      const countConfirmed = (date, slot, center, exceptId = null) =>
+        bookings.filter(b => b.status === "Confirmed" && b.date === date && b.slot === slot && b.center === center && b.id !== exceptId).length;
+      const nextToken = (date, slot, center, exceptId = null) => {
+        const used = new Set(bookings.filter(b => b.status === "Confirmed" && b.date === date && b.slot === slot && b.center === center && b.id !== exceptId).map(b => b.token));
+        let n = 1; while (used.has(n)) n++; return n;
+      };
+
+      function menu() { setPhase("menu"); speak(prompt("menu", call.farmer, findCrop(call.farmer))); }
+      function announceDates(resched = false) {
+        setPhase(resched ? "resched-date" : "date");
+        const ds = dates();
+        speak(`${resched ? "Choose a new date" : "Choose a date"}: ${ds.map((d, i) => `${i + 1}, ${fmtDate(d)}`).join("; ")}.`);
+      }
+
+      async function finishSlot() {
+        const existing = call.flow === "resched" ? activeBooking() : null;
+        const used = countConfirmed(call.selectedDate, call.selectedSlot, call.center, existing?.id || null);
+        if (used >= DEFAULT_CAP) {
+          setPhase(call.flow === "resched" ? "resched-full" : "full");
+          speak(prompt("full"));
+          return;
+        }
+        const token = nextToken(call.selectedDate, call.selectedSlot, call.center, existing?.id || null);
+        const crop = findCrop(call.farmer);
+        let booking;
+        if (existing) {
+          existing.date = call.selectedDate; existing.slot = call.selectedSlot; existing.center = call.center; existing.token = token; existing.status = "Confirmed";
+          booking = existing;
+          speak(`Rescheduled! ${fmtDate(booking.date)}, ${SLOT_NAMES[call.lang][booking.slot]}, ${booking.center}. Token #${token}.`);
+          showSms(`Rescheduled · Token #${token}\n${call.farmer.name} · ${crop.en}\n${booking.date} · ${SLOT_TIMES[booking.slot]}\nCentre: ${booking.center}`, call.farmer.name);
+        } else {
+          booking = {
+            id: `ivr-${Date.now()}`, farmerId: call.farmer.id, farmerName: call.farmer.name,
+            priority: call.farmer.priority, crop: crop.en, quantity: call.quantity,
+            date: call.selectedDate, slot: call.selectedSlot, center: call.center,
+            token, status: "Confirmed"
+          };
+          bookings.unshift(booking);
+          speak(`Confirmed! ${fmtDate(booking.date)}, ${SLOT_NAMES[call.lang][booking.slot]}, ${booking.center}. Your token is ${token}.`);
+          showSms(`Booking Confirmed · Token #${token}\n${call.farmer.name} · ${crop.en} (${call.quantity} q)\n${booking.date} · ${SLOT_TIMES[booking.slot]}\nCentre: ${booking.center}`, call.farmer.name);
+        }
+        await pushBookingToSupabase(booking);
+        setTimeout(() => { speak(prompt("closing")); setTimeout(hangup, 1500); }, 1000);
+      }
+
+      async function joinWaitlist() {
+        const crop = findCrop(call.farmer);
+        const booking = {
+          id: `ivr-${Date.now()}`, farmerId: call.farmer.id, farmerName: call.farmer.name,
+          priority: call.farmer.priority, crop: crop.en, quantity: call.quantity,
+          date: call.selectedDate, slot: call.selectedSlot, center: call.center,
+          token: null, status: "Waitlisted"
+        };
+        bookings.unshift(booking);
+        await pushBookingToSupabase(booking);
+        speak(`Added to waitlist for ${fmtDate(call.selectedDate)} at ${call.center}.`);
+        showSms(`Waitlisted · ${call.farmer.name}\n${crop.en} (${call.quantity} q)\n${call.selectedDate} · ${SLOT_NAMES.en[call.selectedSlot]} @ ${call.center}`, call.farmer.name);
+        setTimeout(() => { speak(prompt("closing")); setTimeout(hangup, 1500); }, 1000);
+      }
+
+      function handleMenu(k) {
+        const crop = findCrop(call.farmer);
+        if (k === "1") {
+          if (activeBooking()) { setPhase("existing"); speak(prompt("existing")); return; }
+          call.flow = "book"; call.center = call.farmer.center; setPhase("quantity"); speak(prompt("quantity"));
+        } else if (k === "2") {
+          const livePrice = Math.round(crop.base * (1 + ((new Date().getDate() % 5 - 2) * 0.012)));
+          speak(`Market rate for ${crop[call.lang] || crop.en}: ₹${livePrice.toLocaleString("en-IN")} per quintal (MSP: ₹${crop.base.toLocaleString("en-IN")}).`);
+          showSms(`Rate Alert · ${crop.en}\nEst. Mandi: ₹${livePrice.toLocaleString("en-IN")}/q\nMSP: ₹${crop.base.toLocaleString("en-IN")}/q`, call.farmer.name);
+          setTimeout(menu, 1800);
+        } else if (k === "3") {
+          call.flow = "status"; announceDates(false);
+        } else if (k === "4") {
+          const b = activeBooking();
+          if (!b) { speak("No active booking found to reschedule."); setTimeout(menu, 1200); return; }
+          call.flow = "resched"; call.center = b.center; announceDates(true);
+        } else if (k === "5") {
+          const b = activeBooking();
+          if (!b) { speak("No active booking found to cancel."); setTimeout(menu, 1200); return; }
+          setPhase("cancel"); speak(prompt("cancel", b));
+        } else if (k === "6") {
+          call.support = true; setPhase("support"); speak(prompt("support"));
+        } else if (k === "7") {
+          setPhase("exit"); speak(prompt("exit"));
+        } else speak(prompt("menu", call.farmer, crop));
+      }
+
+      function press(k) {
+        playDtmf(k);
+        if (!call.active) return;
+        if (window.speechSynthesis?.speaking) window.speechSynthesis.cancel();
+        if (k === "*" && call.phase !== "support") { if (call.lastText) speak(call.lastText); return; }
+        if (k === "0" && call.farmer && !["fid", "phone", "quantity"].includes(call.phase)) { menu(); return; }
+
+        if (call.phase === "lang") {
+          if (!["1", "2", "3"].includes(k)) return;
+          call.lang = k === "1" ? "en" : k === "2" ? "hi" : "ta";
+          addLine("you", k === "1" ? "1 (English)" : k === "2" ? "2 (हिन्दी)" : "3 (தமிழ்)");
+          setPhase("fid"); speak(prompt("id")); return;
+        }
+        if (call.phase === "fid") {
+          if (!/^\d$/.test(k)) return;
+          call.input = (call.input + k).slice(0, 11); renderPhone();
+          if (call.input.length === 11) {
+            addLine("you", call.input);
+            const f = farmers.find(x => x.id === call.input);
+            if (!f) { call.input = ""; speak(prompt("badId")); setPhase("fid"); return; }
+            call.farmer = f; setPhase("phone"); speak(prompt("phone"));
+          }
+          return;
+        }
+        if (call.phase === "phone") {
+          if (!/^\d$/.test(k)) return;
+          call.input = (call.input + k).slice(0, 4); renderPhone();
+          if (call.input.length === 4) {
+            addLine("you", "••••" + call.input);
+            if (call.input !== String(call.farmer.phone || "").slice(-4)) { call.input = ""; speak(prompt("badPhone")); setPhase("phone"); return; }
+            addLine("sys", `Verified: ${call.farmer.name}`);
+            menu();
+          }
+          return;
+        }
+        if (call.phase === "quantity") {
+          if (k === "#") {
+            const n = Number(call.input);
+            if (!(n > 0)) { speak(prompt("quantity")); call.input = ""; renderPhone(); return; }
+            addLine("you", `${n} quintals`);
+            call.quantity = n; setPhase("center"); speak(prompt("center", call.farmer)); return;
+          }
+          if (/^\d$/.test(k) && call.input.length < 4) { call.input += k; renderPhone(); }
+          return;
+        }
+        if (call.phase === "menu") { addLine("you", `Key ${k}`); handleMenu(k); return; }
+        if (call.phase === "existing") {
+          if (k === "1") { call.flow = "resched"; call.center = activeBooking().center; announceDates(true); }
+          else if (k === "2") menu();
+          return;
+        }
+        if (call.phase === "center") {
+          if (k === "1") announceDates(call.flow === "resched");
+          else if (k === "2") { setPhase("alt"); speak(`Press 1 for ${call.farmer.alts[0]}, or 2 for ${call.farmer.alts[1]}.`); }
+          return;
+        }
+        if (call.phase === "alt") {
+          if (k === "1" || k === "2") { call.center = call.farmer.alts[Number(k) - 1]; announceDates(call.flow === "resched"); }
+          return;
+        }
+        if (call.phase === "date" || call.phase === "resched-date") {
+          if (!["1", "2", "3", "4", "5"].includes(k)) return;
+          call.selectedDate = dates()[Number(k) - 1];
+          addLine("you", fmtDate(call.selectedDate));
+          setPhase(call.flow === "status" ? "status-slot" : "slot");
+          speak(prompt("slot")); return;
+        }
+        if (call.phase === "slot" || call.phase === "status-slot") {
+          if (!["1", "2", "3"].includes(k)) return;
+          call.selectedSlot = Number(k) - 1;
+          addLine("you", SLOT_NAMES[call.lang][call.selectedSlot]);
+          if (call.phase === "status-slot") {
+            const left = Math.max(0, DEFAULT_CAP - countConfirmed(call.selectedDate, call.selectedSlot, call.farmer.center));
+            speak(`${fmtDate(call.selectedDate)} ${SLOT_NAMES[call.lang][call.selectedSlot]}: ${left} of ${DEFAULT_CAP} tokens available.`);
+            setTimeout(menu, 1500);
+          } else finishSlot();
+          return;
+        }
+        if (call.phase === "full" || call.phase === "resched-full") {
+          if (k === "1") joinWaitlist();
+          else if (k === "2") announceDates(call.flow === "resched");
+          return;
+        }
+        if (call.phase === "cancel") {
+          if (k === "1") {
+            const b = activeBooking();
+            if (b) {
+              b.status = "Cancelled";
+              pushBookingToSupabase(b);
+              speak("Your booking has been cancelled and updated in the portal.");
+              showSms(`Cancelled · ${b.farmerName}\n${b.date} · ${b.center}`, b.farmerName);
+            }
+            setTimeout(menu, 1300);
+          } else if (k === "2") menu();
+          return;
+        }
+        if (call.phase === "exit") {
+          if (k === "1") { speak(prompt("closing")); setTimeout(hangup, 1200); }
+          else if (k === "2") menu();
+          return;
+        }
+        if (call.phase === "support" && k === "*") hangup();
+      }
+
+      /* Listeners */
+      $$(".key").forEach(btn => btn.addEventListener("click", () => press(btn.dataset.key)));
+      $("#call-btn").onclick = startCall;
+      $("#end-btn").onclick = hangup;
+      $("#btn-backspace").onclick = () => { if (call.input) { call.input = call.input.slice(0, -1); renderPhone(); } };
+      $("#btn-repeat").onclick = () => { if (call.lastText) speak(call.lastText); };
+      $("#btn-tts").onclick = () => { ttsOn = !ttsOn; renderPhone(); };
+      $("#btn-dtmf").onclick = () => { dtmfOn = !dtmfOn; renderPhone(); };
+
+      document.addEventListener("click", e => {
+        const dial = e.target.closest("[data-autodial]");
+        if (!dial) return;
+        const f = farmers.find(x => x.id === dial.dataset.autodial);
+        if (!f) return;
+        if (!call.active) { showSms("Press 'Call Helpline' first, then choose language (1/2/3)."); return; }
+        if (call.phase === "fid") { call.input = ""; [...f.id].forEach(d => press(d)); }
+        else if (call.phase === "phone") { call.input = ""; [...String(f.phone || "").slice(-4)].forEach(d => press(d)); }
+        else showSms(`ID: ${f.id} · Phone PIN: ${String(f.phone || "").slice(-4)}`);
+      });
+
+      document.addEventListener("keydown", e => {
+        if (/^[0-9*#]$/.test(e.key)) { e.preventDefault(); press(e.key); }
+        else if (e.key === "Backspace" && call.input) { call.input = call.input.slice(0, -1); renderPhone(); }
+        else if (e.key === "Escape" && call.active) hangup();
+      });
+
+      const updateClock = () => { $("#phone-clock").textContent = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false }); };
+      updateClock(); setInterval(updateClock, 30000);
+      renderQuickFarmers();
+      renderPhone();
+      initAutoSync();
+    })();
+  </script>
+</body>
+</html>

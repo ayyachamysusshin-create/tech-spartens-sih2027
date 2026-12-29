@@ -1,0 +1,2845 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2c6a43">
+  <title>Crop Booking Tokens · SIH26032 · TECH SPARTENS Control Portal</title>
+  <meta name="description" content="Smart India Hackathon 2026 (SIH26032) — Team TECH SPARTENS. Self-contained offline-ready Crop Booking Tokens & IVR Procurement Control Portal powered by Agri Stack.">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f1;
+      --bg-alt: #ebf0e6;
+      --paper: #ffffff;
+      --paper-2: #fafbf8;
+      --ink: #1b2c22;
+      --ink-soft: #435449;
+      --muted: #65746a;
+      --line: #dbe3d8;
+      --line-strong: #c2d0be;
+      --green: #2c6a43;
+      --green-dark: #1f4f31;
+      --green-wash: #e8f3ea;
+      --gold: #a46810;
+      --gold-wash: #fff4d9;
+      --blue: #2d6293;
+      --blue-wash: #e9f2fb;
+      --purple: #64459c;
+      --purple-wash: #f2edfa;
+      --red: #a34237;
+      --red-wash: #fbeceb;
+      --shadow-sm: 0 2px 8px rgba(27, 44, 34, 0.045);
+      --shadow: 0 16px 42px rgba(27, 44, 34, 0.08), 0 2px 8px rgba(27, 44, 34, 0.04);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --sidebar-w: 248px;
+      --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f1713;
+      --bg-alt: #16211b;
+      --paper: #18241d;
+      --paper-2: #1d2b23;
+      --ink: #ecf2ee;
+      --ink-soft: #c7d5cb;
+      --muted: #93a699;
+      --line: #293a30;
+      --line-strong: #395042;
+      --green: #4fa56f;
+      --green-dark: #3e8c5b;
+      --green-wash: rgba(79, 165, 111, 0.14);
+      --gold: #e5aa4a;
+      --gold-wash: rgba(229, 170, 74, 0.14);
+      --blue: #6aa6e0;
+      --blue-wash: rgba(106, 166, 224, 0.14);
+      --purple: #b093eb;
+      --purple-wash: rgba(176, 147, 235, 0.14);
+      --red: #e0766a;
+      --red-wash: rgba(224, 118, 106, 0.14);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow: 0 18px 46px rgba(0, 0, 0, 0.42);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    .mono { font-family: var(--font-mono); }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+
+    /* Top Ribbon */
+    .ribbon {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 7px 16px;
+      background: #173122; color: #eef7ef;
+      font-size: 11px; letter-spacing: 0.02em;
+    }
+    .ribbon-left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .ribbon strong { color: #c7ebb0; }
+    .ribbon-tag {
+      padding: 2px 8px; border-radius: 99px;
+      background: rgba(199, 235, 176, 0.14); border: 1px solid rgba(199, 235, 176, 0.3);
+      color: #dff5cf; font-weight: 700; font-size: 10px;
+    }
+    .ribbon-right { display: flex; align-items: center; gap: 8px; color: #b9ccb9; }
+    .sync-dot {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      background: #69df89; margin-right: 4px;
+      box-shadow: 0 0 0 3px rgba(105, 223, 137, 0.2);
+    }
+
+    /* Screens */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-height: 38px; padding: 8px 14px;
+      border: 1px solid transparent; border-radius: var(--radius-sm);
+      background: var(--green); color: #fff;
+      font-size: 12.5px; font-weight: 650; text-decoration: none;
+      transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .btn:focus-visible, .nav-item:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(44, 106, 67, 0.26); outline-offset: 2px;
+    }
+    .btn.secondary { background: var(--paper); border-color: var(--line-strong); color: var(--ink); }
+    .btn.secondary:hover { background: var(--green-wash); border-color: var(--green); }
+    .btn.ghost { background: transparent; border-color: var(--line); color: var(--ink-soft); }
+    .btn.ghost:hover { background: var(--paper-2); color: var(--ink); }
+    .btn.danger { background: var(--red); color: #fff; }
+    .btn.danger:hover { filter: brightness(0.92); }
+    .btn.danger-outline { background: transparent; border-color: var(--red); color: var(--red); }
+    .btn.danger-outline:hover { background: var(--red-wash); }
+    .btn.small { min-height: 30px; padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+    .btn.xs { min-height: 26px; padding: 3px 8px; font-size: 11px; border-radius: 7px; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 8px; border-radius: 99px;
+      border: 1px solid var(--line); background: var(--paper-2);
+      color: var(--ink-soft); font-size: 10.5px; font-weight: 700; white-space: nowrap;
+    }
+    .pill.green { border-color: rgba(44,106,67,.28); background: var(--green-wash); color: var(--green); }
+    .pill.amber { border-color: rgba(164,104,16,.28); background: var(--gold-wash); color: var(--gold); }
+    .pill.blue { border-color: rgba(45,98,147,.28); background: var(--blue-wash); color: var(--blue); }
+    .pill.purple { border-color: rgba(100,69,156,.28); background: var(--purple-wash); color: var(--purple); }
+    .pill.red { border-color: rgba(163,66,55,.28); background: var(--red-wash); color: var(--red); }
+
+    /* Forms */
+    .field { display: grid; gap: 5px; font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+    .input, .select, .textarea {
+      width: 100%; min-height: 38px; padding: 8px 11px;
+      border: 1px solid var(--line-strong); border-radius: 9px;
+      background: var(--paper); color: var(--ink); font-size: 13px;
+    }
+    .input::placeholder, .textarea::placeholder { color: var(--muted); opacity: 0.78; }
+    .textarea { min-height: 82px; resize: vertical; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .form-full { grid-column: 1 / -1; }
+
+    /* Brand */
+    .brand-lockup { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px;
+      border-radius: 12px; background: linear-gradient(135deg, #2c6a43, #1d4e30);
+      color: #fff; font-weight: 850; font-size: 14px; letter-spacing: -0.04em;
+      box-shadow: 0 4px 12px rgba(44, 106, 67, 0.25);
+    }
+    .brand-lockup strong { display: block; font-size: 13.5px; letter-spacing: -0.01em; line-height: 1.15; }
+    .brand-lockup span { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Public Header / Landing */
+    .public-wrap { width: min(100% - 40px, 1220px); margin: 0 auto; }
+    .public-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 18px 0; border-bottom: 1px solid var(--line);
+    }
+    .landing-hero {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+      align-items: center; gap: 48px; padding: 56px 0 44px;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--green); font-size: 11px; font-weight: 800;
+      letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .eyebrow::before { width: 22px; height: 2px; background: currentColor; content: ""; border-radius: 2px; }
+    .landing-hero h1 {
+      margin: 16px 0 14px; font-family: var(--font-serif);
+      font-size: clamp(38px, 5.2vw, 62px); font-weight: 500;
+      line-height: 1.03; letter-spacing: -0.04em;
+    }
+    .landing-hero h1 em { color: var(--green); font-style: italic; }
+    .landing-motto {
+      margin: 0 0 12px; padding: 10px 14px; border-left: 3px solid var(--green);
+      background: var(--green-wash); border-radius: 0 10px 10px 0;
+      font-weight: 700; font-size: 13.5px; color: var(--green-dark);
+    }
+    html[data-theme="dark"] .landing-motto { color: #b7ebca; }
+    .landing-copy { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.7; max-width: 580px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .pillar-row {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px;
+    }
+    .landing-card {
+      padding: 24px; border-radius: 20px; border: 1px solid var(--line);
+      background: var(--paper); box-shadow: var(--shadow);
+    }
+    .ivr-preview-box {
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px; border-radius: 12px; margin: 14px 0;
+      background: var(--paper-2); border: 1px solid var(--line);
+    }
+    .ivr-icon {
+      display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px;
+      border-radius: 11px; background: var(--green-wash); color: var(--green); font-size: 18px;
+    }
+    .mini-slot-row { display: flex; justify-content: space-between; font-size: 12px; margin-top: 12px; color: var(--ink-soft); }
+    .bar-track { height: 7px; border-radius: 99px; background: var(--bg-alt); overflow: hidden; margin-top: 5px; }
+    .bar-track i { display: block; height: 100%; border-radius: inherit; background: var(--green); transition: width 0.25s ease; }
+    .bar-track i.warn { background: var(--gold); }
+    .bar-track i.full { background: var(--red); }
+    .feature-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
+      padding: 28px 0 44px; border-top: 1px solid var(--line);
+    }
+    .feature-box {
+      padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper);
+    }
+    .feature-num { font-family: var(--font-serif); color: var(--green); font-size: 20px; font-weight: 600; }
+    .feature-box strong { display: block; margin-top: 6px; font-size: 13.5px; }
+    .feature-box p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+
+    /* Sign-In Screen */
+    .auth-wrap { display: grid; place-items: center; min-height: calc(100vh - 110px); padding: 36px 16px; }
+    .auth-card {
+      width: min(100%, 460px); padding: 30px;
+      border: 1px solid var(--line); border-radius: 20px;
+      background: var(--paper); box-shadow: var(--shadow);
+    }
+    .auth-card h1 { font-family: var(--font-serif); margin: 12px 0 6px; font-size: 28px; font-weight: 500; }
+    .auth-card > p { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+    .role-quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .divider-text {
+      display: flex; align-items: center; gap: 10px; margin: 18px 0 12px;
+      color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .divider-text::before, .divider-text::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+    /* App Shell Layout */
+    .app-shell {
+      display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      min-height: calc(100vh - 34px);
+    }
+    .sidebar {
+      position: sticky; top: 34px; height: calc(100vh - 34px);
+      display: flex; flex-direction: column;
+      background: var(--paper); border-right: 1px solid var(--line);
+      padding: 16px 12px; overflow-y: auto; z-index: 30;
+    }
+    .sidebar-brand { padding: 4px 6px 14px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+    .nav-group-label {
+      padding: 8px 10px 4px; color: var(--muted); font-size: 9.5px; font-weight: 800;
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 9px 11px; margin-bottom: 2px; border: 1px solid transparent; border-radius: 10px;
+      background: transparent; color: var(--ink-soft); font-size: 12.5px; font-weight: 600;
+      text-align: left; transition: all 0.14s ease;
+    }
+    .nav-item:hover { background: var(--bg); color: var(--ink); }
+    .nav-item.active { background: var(--green-wash); border-color: rgba(44,106,67,.22); color: var(--green); font-weight: 700; }
+    .nav-item .nav-badge {
+      margin-left: auto; padding: 1px 6px; border-radius: 99px;
+      background: var(--bg-alt); color: var(--ink-soft); font-size: 10px; font-weight: 700;
+    }
+    .nav-item.active .nav-badge { background: var(--green); color: #fff; }
+    .sidebar-footer {
+      margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line);
+      display: grid; gap: 8px;
+    }
+    .user-chip {
+      padding: 9px 10px; border-radius: 10px; background: var(--paper-2); border: 1px solid var(--line);
+    }
+    .user-chip strong { display: block; font-size: 12px; }
+    .user-chip span { display: block; font-size: 10.5px; color: var(--muted); }
+
+    /* Main Content Area */
+    .main-area { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      position: sticky; top: 34px; z-index: 25;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 22px; background: rgba(244, 246, 241, 0.92);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+    }
+    html[data-theme="dark"] .topbar { background: rgba(15, 23, 19, 0.9); }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .mobile-menu-btn { display: none; }
+    .topbar h1 { margin: 0; font-size: 17px; letter-spacing: -0.02em; line-height: 1.2; }
+    .topbar p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+    .topbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .view-container { padding: 20px 22px 44px; display: grid; gap: 16px; max-width: 1440px; width: 100%; }
+    .view-panel { display: none; gap: 16px; }
+    .view-panel.active { display: grid; }
+
+    /* Panels & Cards */
+    .panel {
+      background: var(--paper); border: 1px solid var(--line);
+      border-radius: var(--radius); box-shadow: var(--shadow-sm);
+    }
+    .panel-pad { padding: 18px; }
+    .panel-head {
+      display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap;
+      gap: 12px; margin-bottom: 14px;
+    }
+    .panel-head h2 { margin: 0; font-size: 14.5px; font-weight: 750; letter-spacing: -0.01em; }
+    .panel-head p { margin: 3px 0 0; font-size: 11.5px; color: var(--muted); }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 11px; }
+    .kpi-card {
+      padding: 14px 15px; border-radius: 14px; border: 1px solid var(--line);
+      background: var(--paper); box-shadow: var(--shadow-sm);
+    }
+    .kpi-card span { display: block; color: var(--muted); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-card strong { display: block; margin-top: 6px; font-size: 24px; line-height: 1.1; letter-spacing: -0.03em; }
+    .kpi-card small { display: block; margin-top: 4px; color: var(--muted); font-size: 10.5px; }
+    .kpi-card.green strong { color: var(--green); }
+    .kpi-card.amber strong { color: var(--gold); }
+    .kpi-card.blue strong { color: var(--blue); }
+    .kpi-card.purple strong { color: var(--purple); }
+    .kpi-card.red strong { color: var(--red); }
+
+    /* Charts Row */
+    .two-col { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr); gap: 16px; }
+    .equal-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .chart-box { width: 100%; overflow: hidden; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: 11.5px; color: var(--ink-soft); }
+    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+
+    /* Prices Strip */
+    .price-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .price-tile {
+      padding: 13px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper-2);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .price-tile .price-val { font-size: 19px; font-weight: 800; color: var(--green); letter-spacing: -0.03em; }
+    .price-tile small { color: var(--muted); font-size: 10px; line-height: 1.35; }
+    .price-tile .paid-line { font-size: 10.5px; margin-top: 4px; padding-top: 6px; border-top: 1px dashed var(--line); }
+
+    /* Slots */
+    .slot-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .slot-card { padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-2); }
+    .slot-card-top { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; }
+    .slot-card-meta { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 6px; }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; align-items: end; gap: 9px;
+      padding: 14px 16px;
+    }
+    .filter-bar .field { min-width: 128px; flex: 1; }
+    .filter-bar .field.search-field { min-width: 210px; flex: 1.6; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .data-table { min-width: 1120px; }
+    .compact-table { min-width: 720px; }
+    th {
+      padding: 10px 12px; background: var(--paper-2); color: var(--muted);
+      font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em;
+      text-align: left; text-transform: uppercase; white-space: nowrap;
+      border-bottom: 1px solid var(--line);
+    }
+    td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+    tbody tr:hover { background: var(--paper-2); }
+    .cell-main { font-weight: 700; }
+    .cell-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    .token-no { font-family: var(--font-mono); font-weight: 800; color: var(--green); }
+    .link-btn {
+      padding: 0; border: 0; background: none; color: var(--green);
+      font-size: 11px; font-weight: 700; text-decoration: underline; text-underline-offset: 2px;
+    }
+    .status-select {
+      padding: 4px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 700;
+      border: 1px solid var(--line); background: var(--paper);
+    }
+    .status-select.pending { border-color: rgba(164,104,16,.4); background: var(--gold-wash); color: var(--gold); }
+    .status-select.confirmed { border-color: rgba(45,98,147,.4); background: var(--blue-wash); color: var(--blue); }
+    .status-select.waitlisted { border-color: rgba(100,69,156,.4); background: var(--purple-wash); color: var(--purple); }
+    .status-select.completed { border-color: rgba(44,106,67,.4); background: var(--green-wash); color: var(--green); }
+    .status-select.cancelled, .status-select.no-show { border-color: rgba(163,66,55,.4); background: var(--red-wash); color: var(--red); }
+    .expanded-row td { background: var(--bg); padding: 16px; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+
+    /* IVR Simulator Phone Mockup */
+    .ivr-layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .phone-frame {
+      padding: 16px; border-radius: 26px; background: #16241c; color: #eef7ef;
+      border: 4px solid #2a3e32; box-shadow: var(--shadow);
+    }
+    .phone-screen {
+      background: #0d1611; border: 1px solid #2b4435; border-radius: 14px;
+      padding: 14px; min-height: 158px; margin-bottom: 14px;
+      font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5; color: #c7f0cf;
+    }
+    .phone-status { display: flex; justify-content: space-between; font-size: 10px; color: #7fa68a; margin-bottom: 8px; }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .key-btn {
+      min-height: 44px; border-radius: 12px; border: 1px solid #2e4637;
+      background: #203428; color: #f0f9f2; font-size: 15px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: background 0.12s ease, transform 0.08s ease;
+    }
+    .key-btn:hover { background: #2c4a38; }
+    .key-btn:active { transform: scale(0.96); }
+    .key-btn small { font-size: 8.5px; font-weight: 600; color: #8fb89b; letter-spacing: 0.04em; }
+    .sms-bubble {
+      padding: 14px 16px; border-radius: 14px 14px 14px 4px;
+      background: var(--green-wash); border: 1px solid rgba(44,106,67,.25);
+      color: var(--ink); font-family: var(--font-mono); font-size: 12px; white-space: pre-wrap;
+    }
+
+    /* Audit Log */
+    .audit-item {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 9px;
+      padding: 10px 0; border-top: 1px solid var(--line); font-size: 12px;
+    }
+    .audit-item:first-child { border-top: 0; }
+    .audit-meta { margin-left: auto; color: var(--muted); font-size: 10.5px; }
+
+    /* Switches */
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 12px 0; border-top: 1px solid var(--line);
+    }
+    .toggle-row:first-child { border-top: 0; }
+    .toggle-row strong { display: block; font-size: 13px; }
+    .toggle-row span { display: block; font-size: 11.5px; color: var(--muted); }
+    .switch { position: relative; display: inline-block; width: 42px; height: 24px; flex: 0 0 42px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; border-radius: 99px;
+      background: var(--line-strong); transition: 0.2s;
+    }
+    .slider::before {
+      content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--green); }
+    .switch input:checked + .slider::before { transform: translateX(18px); }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      display: none; place-items: center; padding: 16px;
+      background: rgba(12, 22, 16, 0.58); backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: min(100%, 640px); max-height: calc(100vh - 40px); overflow-y: auto;
+      padding: 22px; border-radius: 18px; border: 1px solid var(--line);
+      background: var(--paper); box-shadow: var(--shadow);
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .modal-head h3 { margin: 0; font-size: 17px; letter-spacing: -0.02em; }
+    .modal-foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+    .toast {
+      position: fixed; right: 18px; bottom: 18px; z-index: 80;
+      max-width: min(400px, calc(100vw - 36px));
+      padding: 12px 16px; border-radius: 12px;
+      border: 1px solid var(--green); background: var(--paper); color: var(--ink);
+      box-shadow: var(--shadow); font-size: 12.5px; font-weight: 600;
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .empty-state { padding: 28px 16px; text-align: center; color: var(--muted); font-size: 12.5px; }
+    .helper-box {
+      padding: 12px 14px; border-radius: 11px;
+      background: var(--paper-2); border: 1px dashed var(--line-strong); font-size: 12px; color: var(--ink-soft);
+    }
+
+    /* Token Slip Print Styling */
+    .slip-card {
+      border: 2px dashed var(--green); border-radius: 14px; padding: 18px;
+      background: var(--paper-2);
+    }
+    .slip-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; font-size: 12px; }
+    .slip-grid dt { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .slip-grid dd { margin: 2px 0 0; font-weight: 700; }
+
+    /* Responsive */
+    @media (max-width: 1180px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .price-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 920px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed; left: 0; top: 34px; transform: translateX(-102%);
+        transition: transform 0.2s ease; box-shadow: var(--shadow);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .landing-hero { grid-template-columns: 1fr; gap: 28px; padding: 36px 0; }
+      .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ivr-layout { grid-template-columns: 1fr; }
+      .slot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .equal-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid, .price-grid, .feature-grid, .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
+      .topbar { padding: 10px 14px; }
+      .view-container { padding: 14px 12px 36px; }
+      .ribbon-right { display: none; }
+      .public-wrap { width: min(100% - 24px, 1220px); }
+    }
+
+    @media print {
+      .ribbon, .sidebar, .topbar, .no-print, .modal-foot, .toast { display: none !important; }
+      .modal-backdrop.open { position: static; background: none; display: block; }
+      .modal { box-shadow: none; border: 0; max-height: none; }
+      body { background: #fff; color: #000; }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+  <div class="ribbon">
+    <div class="ribbon-left">
+      <span class="ribbon-tag">SIH 2026 · SIH26032</span>
+      <strong>TEAM TECH SPARTENS</strong>
+      <span>From Farm to Procurement — Powered by Agri Stack</span>
+    </div>
+    <div class="ribbon-right">
+      <span><span class="sync-dot"></span>Auto-saved locally</span>
+      <button class="btn xs ghost" style="color:#dff5cf;border-color:rgba(255,255,255,.22)" id="theme-toggle-ribbon" type="button">Theme</button>
+    </div>
+  </div>
+
+  <!-- LANDING SCREEN -->
+  <section id="screen-landing" class="screen active" aria-labelledby="landing-title">
+    <div class="public-wrap">
+      <header class="public-header">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">TS</div>
+          <div>
+            <strong>Crop Booking Tokens</strong>
+            <span>SIH26032 · Team TECH SPARTENS</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn secondary" data-go-screen="signin" type="button">Official sign in</button>
+          <button class="btn" id="quick-enter-landing" type="button">Open control portal →</button>
+        </div>
+      </header>
+
+      <main>
+        <div class="landing-hero">
+          <div>
+            <span class="eyebrow">Smart India Hackathon 2026 · Problem Statement SIH26032</span>
+            <h1 id="landing-title">Smarter procurement,<br><em>zero waiting lines.</em></h1>
+            <p class="landing-motto">“From Farm to Procurement — Powered by Agri Stack”</p>
+            <p class="landing-copy">
+              A complete, self-contained control portal for agriculture officials. Verify farmers via Agri Stack enrolment IDs,
+              simulate 12-digit IVR calls, run a configurable token engine with priority waitlist auto-promotion, compare live mandi rates,
+              and control every record directly in your browser.
+            </p>
+            <div class="hero-actions">
+              <button class="btn" id="hero-open-admin" type="button">Enter Admin Control Room →</button>
+              <button class="btn secondary" data-go-screen="signin" type="button">Switch Role / Sign In</button>
+              <button class="btn ghost" id="hero-open-ivr" type="button">Try IVR Call Simulator</button>
+            </div>
+            <div class="pillar-row">
+              <span class="pill green">Smarter Procurement</span>
+              <span class="pill blue">Less Waiting</span>
+              <span class="pill amber">Better Prices</span>
+              <span class="pill purple">Stronger Farmers</span>
+            </div>
+          </div>
+
+          <aside class="landing-card" aria-label="Live portal preview">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">System Snapshot</span>
+              <span class="pill green">Offline Ready</span>
+            </div>
+            <div class="ivr-preview-box">
+              <div class="ivr-icon" aria-hidden="true">☎</div>
+              <div>
+                <strong style="display:block;font-size:13.5px">12-Digit IVR Hotline · 1800-1234-5678</strong>
+                <small style="color:var(--muted)">No smartphone or internet needed for farmers</small>
+              </div>
+            </div>
+            <div id="landing-slot-preview"></div>
+            <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)">
+              <span>Persistence: <strong style="color:var(--ink)">localStorage + JSON Backup</strong></span>
+              <span>Build: <strong style="color:var(--green)">v2.0 Pro</strong></span>
+            </div>
+          </aside>
+        </div>
+
+        <section class="feature-grid" aria-label="Core capabilities">
+          <div class="feature-box">
+            <span class="feature-num">01</span>
+            <strong>Agri Stack Registry CRUD</strong>
+            <p>Add, edit, search, and verify farmers with land parcel, crop estimate, and priority flags.</p>
+          </div>
+          <div class="feature-box">
+            <span class="feature-num">02</span>
+            <strong>Token &amp; Waitlist Engine</strong>
+            <p>Configurable daily capacity, priority rules, and instant auto-promotion on cancellation.</p>
+          </div>
+          <div class="feature-box">
+            <span class="feature-num">03</span>
+            <strong>IVR &amp; SMS Simulator</strong>
+            <p>Interactive dialpad mockup with multilingual prompts, Mandi ranking, and voice readout.</p>
+          </div>
+          <div class="feature-box">
+            <span class="feature-num">04</span>
+            <strong>Full Admin Control</strong>
+            <p>Control prices, mandis, slots, staff roles, audit logs, CSV export, and JSON backups.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </section>
+
+  <!-- SIGN-IN SCREEN -->
+  <section id="screen-signin" class="screen" aria-labelledby="signin-heading">
+    <div class="public-wrap">
+      <header class="public-header">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">TS</div>
+          <div><strong>Crop Booking Tokens</strong><span>Team TECH SPARTENS · SIH26032</span></div>
+        </div>
+        <button class="btn secondary" data-go-screen="landing" type="button">← Back to home</button>
+      </header>
+      <main class="auth-wrap">
+        <section class="auth-card">
+          <span class="pill green">Local Access Control</span>
+          <h1 id="signin-heading">Portal Sign In</h1>
+          <p>Sign in with any configured staff email or launch directly into a role to test every permission level.</p>
+          <form id="signin-form" style="display:grid;gap:12px">
+            <label class="field">Official email
+              <input class="input" id="login-email" type="email" value="farah.parveen@agristack.gov.in" placeholder="name@agristack.gov.in" required>
+            </label>
+            <label class="field">Passcode (local demo: any 4+ chars)
+              <input class="input" id="login-pass" type="password" value="admin2026" minlength="4" required>
+            </label>
+            <button class="btn" type="submit" style="width:100%">Sign in to workspace</button>
+            <p id="signin-msg" style="margin:0;font-size:11.5px;color:var(--muted)"></p>
+          </form>
+          <div class="divider-text">Instant role access</div>
+          <div class="role-quick-grid">
+            <button class="btn secondary" type="button" data-quick-role="admin">Administrator</button>
+            <button class="btn secondary" type="button" data-quick-role="official">Field Official</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </section>
+
+  <!-- MAIN APP SHELL -->
+  <section id="screen-app" class="screen" aria-label="Procurement control workspace">
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+        <div class="sidebar-brand">
+          <div class="brand-lockup">
+            <div class="brand-mark" aria-hidden="true">TS</div>
+            <div>
+              <strong>TECH SPARTENS</strong>
+              <span>SIH26032 · Control Portal</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-group-label">Operations</div>
+        <button class="nav-item active" data-view="overview" type="button">📊 Dashboard &amp; KPIs</button>
+        <button class="nav-item" data-view="bookings" type="button">🎟 Bookings &amp; Tokens <span class="nav-badge" id="badge-bookings">0</span></button>
+        <button class="nav-item" data-view="ivr" type="button">☎ IVR Simulator</button>
+
+        <div class="nav-group-label">Agri Stack Data</div>
+        <button class="nav-item" data-view="farmers" type="button">👨‍🌾 Farmers Registry <span class="nav-badge" id="badge-farmers">0</span></button>
+        <button class="nav-item" data-view="mandis" type="button">🏪 Mandis &amp; Prices</button>
+
+        <div class="nav-group-label">Governance</div>
+        <button class="nav-item" data-view="assistant" type="button">🛠 Exceptions &amp; SOPs</button>
+        <button class="nav-item" data-view="staff" type="button">👥 Staff &amp; Audit <span class="nav-badge" id="badge-audit">0</span></button>
+        <button class="nav-item" data-view="settings" type="button">⚙ Control Center</button>
+
+        <div class="sidebar-footer">
+          <div class="user-chip">
+            <strong id="active-user-name">Farah Parveen</strong>
+            <span id="active-user-role">Administrator · Full control</span>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn small secondary" style="flex:1" id="theme-toggle-side" type="button">Theme</button>
+            <button class="btn small ghost" style="flex:1" data-go-screen="signin" type="button">Sign out</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-area">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="btn small secondary mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Toggle menu">☰</button>
+            <div>
+              <h1 id="topbar-title">Procurement Dashboard &amp; Operations</h1>
+              <p id="topbar-sub">From Farm to Procurement — Powered by Agri Stack · Live local state</p>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button class="btn small secondary" id="btn-export-csv" type="button">Export CSV ↓</button>
+            <button class="btn small" id="btn-new-booking-top" type="button">+ New Booking</button>
+          </div>
+        </header>
+
+        <main class="view-container">
+          <!-- VIEW 1: OVERVIEW -->
+          <div class="view-panel active" id="view-overview">
+            <section class="kpi-grid" id="kpi-grid" aria-label="Key performance indicators"></section>
+
+            <section class="two-col">
+              <div class="panel panel-pad">
+                <div class="panel-head">
+                  <div>
+                    <h2>Bookings Overview (Demand vs Slot Capacity)</h2>
+                    <p>Active bookings grouped by date compared with daily configured capacity.</p>
+                  </div>
+                  <span class="pill green" id="overview-cap-pill">Capacity: 96/day</span>
+                </div>
+                <div class="chart-box" id="chart-demand"></div>
+                <div class="chart-legend">
+                  <span><i class="legend-dot" style="background:var(--green)"></i>Active Bookings</span>
+                  <span><i class="legend-dot" style="background:var(--gold)"></i>Waitlisted</span>
+                  <span><i class="legend-dot" style="background:var(--blue)"></i>Daily Capacity Line</span>
+                </div>
+              </div>
+
+              <div class="panel panel-pad">
+                <div class="panel-head">
+                  <div>
+                    <h2>Top Crops by Quantity (q)</h2>
+                    <p>Live distribution across all non-cancelled token bookings.</p>
+                  </div>
+                </div>
+                <div class="chart-box" id="chart-crops"></div>
+              </div>
+            </section>
+
+            <section class="panel panel-pad">
+              <div class="panel-head">
+                <div>
+                  <h2>Crop Reference Rates (MSP / FRP vs Approved Buyer Avg)</h2>
+                  <p>Edit rates anytime inside Mandis &amp; Prices.</p>
+                </div>
+                <button class="btn small secondary" data-jump-view="mandis" type="button">Manage rates →</button>
+              </div>
+              <div class="price-grid" id="overview-price-grid"></div>
+            </section>
+
+            <section class="panel panel-pad">
+              <div class="panel-head">
+                <div>
+                  <h2>Slot Occupancy Monitor</h2>
+                  <p id="slot-summary-sub">Active tokens per time window across selected date filter.</p>
+                </div>
+                <select class="select" id="overview-date-select" style="width:auto;min-width:170px;min-height:32px;font-size:12px" aria-label="Filter slot occupancy by date"></select>
+              </div>
+              <div class="slot-grid" id="overview-slot-grid"></div>
+            </section>
+
+            <section class="panel panel-pad">
+              <div class="panel-head">
+                <div>
+                  <h2>Recent Token Activity</h2>
+                  <p>Latest bookings and audit changes recorded in this portal.</p>
+                </div>
+                <button class="btn small secondary" data-jump-view="bookings" type="button">View all bookings →</button>
+              </div>
+              <div class="table-wrap">
+                <table class="compact-table">
+                  <thead>
+                    <tr><th>Token</th><th>Farmer</th><th>Village</th><th>Crop</th><th>Date &amp; Slot</th><th>Qty (q)</th><th>Priority</th><th>Status</th><th>Action</th></tr>
+                  </thead>
+                  <tbody id="overview-recent-rows"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <!-- VIEW 2: BOOKINGS & TOKENS -->
+          <div class="view-panel" id="view-bookings">
+            <section class="panel filter-bar" aria-label="Booking filters">
+              <label class="field search-field">Search token, farmer, ID, village, vehicle
+                <input class="input" id="f-search" type="search" placeholder="e.g. 1008, Savitri, Paddy...">
+              </label>
+              <label class="field">Date
+                <select class="select" id="f-date"><option value="all">All dates</option></select>
+              </label>
+              <label class="field">Crop
+                <select class="select" id="f-crop"><option value="all">All crops</option></select>
+              </label>
+              <label class="field">Slot
+                <select class="select" id="f-slot"><option value="all">All slots</option></select>
+              </label>
+              <label class="field">Status
+                <select class="select" id="f-status">
+                  <option value="all">All statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="confirmed">Confirmed</option>
+                  <option value="waitlisted">Waitlisted</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
+                  <option value="no-show">No-show</option>
+                </select>
+              </label>
+              <label class="field">Priority
+                <select class="select" id="f-priority">
+                  <option value="all">All priorities</option>
+                  <option value="priority">Priority only</option>
+                  <option value="standard">Standard</option>
+                </select>
+              </label>
+              <button class="btn secondary" id="f-clear" type="button">Clear</button>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head" style="padding:16px 18px;margin:0;border-bottom:1px solid var(--line)">
+                <div>
+                  <h2>Token Queue &amp; Assignments</h2>
+                  <p id="bookings-meta">0 displayed · Auto-promotion is active.</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="btn small secondary" id="btn-promote-waitlist" type="button">Promote Next Waitlisted</button>
+                  <button class="btn small" id="btn-new-booking-view" type="button">+ Create Booking</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Token / Ref</th>
+                      <th>Farmer &amp; ID</th>
+                      <th>Village / Mandi</th>
+                      <th>Crop &amp; Qty</th>
+                      <th>Date &amp; Slot</th>
+                      <th>Buyer &amp; Rate</th>
+                      <th>Vehicle &amp; Driver</th>
+                      <th>Status</th>
+                      <th>Controls</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bookings-tbody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <!-- VIEW 3: IVR CALL SIMULATOR -->
+          <div class="view-panel" id="view-ivr">
+            <section class="panel panel-pad">
+              <div class="panel-head">
+                <div>
+                  <h2>Exotel 12-Digit IVR Call Simulator</h2>
+                  <p>Test the exact farmer journey from Slide 3 &amp; 4: dial hotline → select language → enter Enrolment ID → get Token &amp; Mandi SMS.</p>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <select class="select" id="ivr-lang" style="width:auto;min-height:32px;font-size:12px" aria-label="IVR language">
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी (Hindi)</option>
+                    <option value="ta">தமிழ் (Tamil)</option>
+                  </select>
+                  <button class="btn small secondary" id="ivr-speak-btn" type="button">🔊 Read prompt</button>
+                  <button class="btn small ghost" id="ivr-reset-btn" type="button">↺ Reset call</button>
+                </div>
+              </div>
+
+              <div class="ivr-layout">
+                <div class="phone-frame" aria-label="Interactive phone simulator">
+                  <div class="phone-status">
+                    <span>EXOTEL IVR · 1800-1234-5678</span>
+                    <span id="ivr-call-state">READY</span>
+                  </div>
+                  <div class="phone-screen" id="ivr-screen"></div>
+                  <div class="keypad" id="ivr-keypad">
+                    <button class="key-btn" data-key="1" type="button">1<small>BOOK</small></button>
+                    <button class="key-btn" data-key="2" type="button">2<small>PRICES</small></button>
+                    <button class="key-btn" data-key="3" type="button">3<small>RESCHED</small></button>
+                    <button class="key-btn" data-key="4" type="button">4<small>AGENT</small></button>
+                    <button class="key-btn" data-key="5" type="button">5<small>JKL</small></button>
+                    <button class="key-btn" data-key="6" type="button">6<small>MNO</small></button>
+                    <button class="key-btn" data-key="7" type="button">7<small>PQRS</small></button>
+                    <button class="key-btn" data-key="8" type="button">8<small>TUV</small></button>
+                    <button class="key-btn" data-key="9" type="button">9<small>WXYZ</small></button>
+                    <button class="key-btn" data-key="*" type="button">*<small>BACK</small></button>
+                    <button class="key-btn" data-key="0" type="button">0<small>MAIN</small></button>
+                    <button class="key-btn" data-key="#" type="button">#<small>CONFIRM</small></button>
+                  </div>
+                  <div style="display:flex;gap:8px;margin-top:12px">
+                    <button class="btn" style="flex:1;background:#2e8c4c" id="ivr-call-btn" type="button">📞 Start Call</button>
+                    <button class="btn danger" style="flex:1" id="ivr-end-btn" type="button">End</button>
+                  </div>
+                </div>
+
+                <div style="display:grid;gap:14px">
+                  <div class="panel panel-pad" style="background:var(--paper-2)">
+                    <h3 style="margin:0 0 8px;font-size:14px">Quick Enrolment Lookup &amp; Booking Form</h3>
+                    <p style="margin:0 0 12px;font-size:11.5px;color:var(--muted)">Type or select an Agri Stack ID to auto-populate the IVR screen and complete a live token booking.</p>
+                    <div class="form-grid">
+                      <label class="field">Farmer Enrolment ID
+                        <select class="select" id="ivr-farmer-select"></select>
+                      </label>
+                      <label class="field">Preferred Booking Date
+                        <input class="input" id="ivr-date" type="date">
+                      </label>
+                      <label class="field">Pickup Time Window
+                        <select class="select" id="ivr-slot"></select>
+                      </label>
+                      <label class="field">Actual Quantity (quintals)
+                        <input class="input" id="ivr-qty" type="number" min="0.5" step="0.5" value="15">
+                      </label>
+                      <label class="field form-full">Special Notes (perishable, transport constraint)
+                        <input class="input" id="ivr-notes" placeholder="e.g. Harvested today, small tractor arrival">
+                      </label>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+                      <button class="btn" id="ivr-book-now" type="button">Confirm IVR Booking &amp; Send SMS</button>
+                      <button class="btn secondary" id="ivr-check-prices" type="button">Play Market Prices (Key 2)</button>
+                      <button class="btn ghost" id="ivr-escalate-btn" type="button">Escalate to Agent (Key 4)</button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 style="margin:0 0 8px;font-size:13px">Generated SMS Confirmation Preview</h3>
+                    <div class="sms-bubble" id="ivr-sms-preview">Start a call or press "Confirm IVR Booking" to preview the instant SMS confirmation with nearest Mandi ranking.</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- VIEW 4: FARMERS REGISTRY -->
+          <div class="view-panel" id="view-farmers">
+            <section class="panel">
+              <div class="panel-head" style="padding:16px 18px;margin:0;border-bottom:1px solid var(--line)">
+                <div>
+                  <h2>Agri Stack Farmer Registry</h2>
+                  <p>Full local CRUD control. Farmers flagged as Priority jump ahead during waitlist auto-promotion.</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <input class="input" id="farmer-search" type="search" placeholder="Search ID, name, village..." style="width:210px;min-height:32px;font-size:12px">
+                  <button class="btn small" id="btn-add-farmer" type="button">+ Register Farmer</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="compact-table">
+                  <thead>
+                    <tr>
+                      <th>Farmer ID</th><th>Name &amp; Father</th><th>Village / District</th><th>Phone</th><th>Land (acres)</th><th>Primary Crop &amp; Est.</th><th>Priority Status</th><th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="farmers-tbody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <!-- VIEW 5: MANDIS & PRICES -->
+          <div class="view-panel" id="view-mandis">
+            <section class="equal-col">
+              <div class="panel">
+                <div class="panel-head" style="padding:16px 18px;margin:0;border-bottom:1px solid var(--line)">
+                  <div>
+                    <h2>Crop Reference Rates (MSP / FRP)</h2>
+                    <p>Used across the dashboard, IVR price prompt, and buyer gap analysis.</p>
+                  </div>
+                  <button class="btn small" id="btn-add-crop" type="button">+ Add Crop</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="compact-table" style="min-width:520px">
+                    <thead><tr><th>Crop</th><th>MSP/FRP (₹/q)</th><th>Season</th><th>Note</th><th>Buyer Avg</th><th>Actions</th></tr></thead>
+                    <tbody id="crops-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head" style="padding:16px 18px;margin:0;border-bottom:1px solid var(--line)">
+                  <div>
+                    <h2>Mandis &amp; Procurement Centres</h2>
+                    <p>Drives automatic nearest-mandi suggestions in IVR &amp; SMS confirmations.</p>
+                  </div>
+                  <button class="btn small" id="btn-add-mandi" type="button">+ Add Mandi</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="compact-table" style="min-width:520px">
+                    <thead><tr><th>Centre</th><th>District</th><th>Dist. (km)</th><th>Capacity/day</th><th>Top Crop Rate</th><th>Actions</th></tr></thead>
+                    <tbody id="mandis-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- VIEW 6: EXCEPTIONS & ISSUE ASSISTANT -->
+          <div class="view-panel" id="view-assistant">
+            <section class="equal-col">
+              <div class="panel panel-pad">
+                <div class="panel-head">
+                  <div>
+                    <h2>Offline Issue Resolution Assistant</h2>
+                    <p>Structured SOP generator for common procurement exceptions (from Slide 5). Zero API key needed.</p>
+                  </div>
+                  <span class="pill blue">Rule Engine</span>
+                </div>
+                <form id="assistant-form" style="display:grid;gap:12px">
+                  <label class="field">Issue Category
+                    <select class="select" id="ast-category">
+                      <option value="mismatch">Enrolment ID mismatch / Not found in Agri Stack</option>
+                      <option value="stale">Stale declared crop quantity vs actual harvest</option>
+                      <option value="buyer">Buyer quantity or price dispute</option>
+                      <option value="noshow">Farmer no-show &amp; rescheduling policy</option>
+                      <option value="network">IVR / Network drop fallback</option>
+                    </select>
+                  </label>
+                  <label class="field">Related Token Booking
+                    <select class="select" id="ast-booking"></select>
+                  </label>
+                  <label class="field">Describe the situation
+                    <textarea class="textarea" id="ast-desc" placeholder="e.g. Farmer arrived with 22 q paddy instead of 18 q declared on Agri Stack..."></textarea>
+                  </label>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="btn" type="submit">Generate SOP Resolution Plan</button>
+                    <button class="btn secondary" id="ast-log-btn" type="button">Log Note to Audit Trail</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="panel panel-pad">
+                <div class="panel-head">
+                  <div>
+                    <h2>Recommended Action Checklist</h2>
+                    <p>Generated offline from SIH26032 exception resilience protocols.</p>
+                  </div>
+                </div>
+                <div id="ast-output" class="helper-box">Select an issue category and click <strong>Generate SOP Resolution Plan</strong> to see exact step-by-step actions.</div>
+              </div>
+            </section>
+          </div>
+
+          <!-- VIEW 7: STAFF & AUDIT LOG -->
+          <div class="view-panel" id="view-staff">
+            <section class="panel">
+              <div class="panel-head" style="padding:16px 18px;margin:0;border-bottom:1px solid var(--line)">
+                <div>
+                  <h2>Staff &amp; Role Management</h2>
+                  <p>Approve accounts, promote officials, or switch the active role. Admin-only controls respect your current role.</p>
+                </div>
+                <button class="btn small" id="btn-add-staff" type="button">+ Add Staff Member</button>
+              </div>
+              <div class="table-wrap">
+                <table class="compact-table">
+                  <thead><tr><th>Name</th><th>Email</th><th>Designation</th><th>Added</th><th>Role / Access</th><th>Actions</th></tr></thead>
+                  <tbody id="staff-tbody"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel panel-pad">
+              <div class="panel-head">
+                <div>
+                  <h2>Full Audit Trail</h2>
+                  <p>Every booking, farmer, price, mandi, and settings edit is recorded locally.</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <input class="input" id="audit-search" type="search" placeholder="Filter token, actor, action..." style="width:200px;min-height:32px;font-size:12px">
+                  <button class="btn small ghost" id="btn-clear-audit" type="button">Clear log</button>
+                </div>
+              </div>
+              <div id="audit-list"></div>
+            </section>
+          </div>
+
+          <!-- VIEW 8: CONTROL CENTER / SETTINGS -->
+          <div class="view-panel" id="view-settings">
+            <section class="equal-col">
+              <div class="panel panel-pad">
+                <div class="panel-head">
+                  <div>
+                    <h2>Token Engine Rules &amp; Automation</h2>
+                    <p>Configure capacity, priority handling, and auto-promotion behavior live.</p>
+                  </div>
+                </div>
+                <div class="form-grid" style="margin-bottom:14px">
+                  <label class="field">Max tokens per time slot
+                    <input class="input" id="set-slot-cap" type="number" min="1" max="500">
+                  </label>
+                  <label class="field">No-show grace window (mins)
+                    <input class="input" id="set-grace" type="number" min="5" max="240">
+                  </label>
+                  <label class="field form-full">Organisation / Portal Banner Title
+                    <input class="input" id="set-org" placeholder="Department of Agriculture · Officials Portal">
+                  </label>
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <strong>Waitlist &amp; Auto-Promotion</strong>
+                    <span>Automatically promote the earliest waitlisted booking when a slot frees up.</span>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="set-autopromote"><span class="slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <strong>Priority Queue First</strong>
+                    <span>Rank Small/Marginal, Women, Widow, Senior Citizen &amp; Perishable bookings ahead of standard waitlist entries.</span>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="set-priority-first"><span class="slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <strong>Auto-Save Changes to Browser (localStorage)</strong>
+                    <span>Persist all your edits automatically when you close or refresh VS Code Live Server.</span>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="set-autosave"><span class="slider"></span></label>
+                </div>
+                <div style="margin-top:14px">
+                  <button class="btn" id="btn-save-settings" type="button">Apply Token Engine Rules</button>
+                </div>
+              </div>
+
+              <div class="panel panel-pad">
+                <div class="panel-head">
+                  <div>
+                    <h2>Time Slots Configuration</h2>
+                    <p>Add or remove daily pickup time windows (Morning, Midday, Afternoon).</p>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;margin-bottom:12px">
+                  <input class="input" id="new-slot-input" placeholder="e.g. 17:00–18:00">
+                  <button class="btn" id="btn-add-slot" type="button">Add Slot</button>
+                </div>
+                <div id="settings-slots-list" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+              </div>
+            </section>
+
+            <section class="panel panel-pad">
+              <div class="panel-head">
+                <div>
+                  <h2>Supabase Cloud Sync (Shared Database)</h2>
+                  <p>Connect both the <strong>Officials Portal</strong> and the <strong>Kisan IVR Studio</strong> to one Supabase project using <code>supabase-schema.sql</code>.</p>
+                </div>
+                <span class="pill" id="sb-status-pill">Local Mode</span>
+              </div>
+              <div class="form-grid" style="margin-bottom:12px">
+                <label class="field">Supabase Project URL
+                  <input class="input mono" id="sb-url" placeholder="https://xxxxxxxx.supabase.co">
+                </label>
+                <label class="field">Supabase Anon / Publishable Key
+                  <input class="input mono" id="sb-key" type="password" placeholder="eyJhbGciOiJIUzI1NiIs...">
+                </label>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                <button class="btn" id="btn-sb-connect" type="button">Connect &amp; Test</button>
+                <button class="btn secondary" id="btn-sb-push" type="button">Push Local → Supabase</button>
+                <button class="btn secondary" id="btn-sb-pull" type="button">Pull Supabase → Local</button>
+                <button class="btn ghost" id="btn-sb-disconnect" type="button">Disconnect</button>
+              </div>
+              <p id="sb-log" style="margin:10px 0 0;font-size:11.5px;color:var(--muted)">Runs offline on localStorage until connected. Run <code>supabase-schema.sql</code> once in your Supabase SQL Editor.</p>
+            </section>
+
+            <section class="panel panel-pad">
+              <div class="panel-head">
+                <div>
+                  <h2>Data Ownership, Backup &amp; Reset</h2>
+                  <p>Everything in this HTML file lives under your control. Export JSON snapshots to back up or share with teammates.</p>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px">
+                <button class="btn" id="btn-export-json" type="button">Export Full JSON Backup ↓</button>
+                <label class="btn secondary" style="cursor:pointer">
+                  Import JSON Backup ↑
+                  <input id="input-import-json" type="file" accept=".json,application/json" hidden>
+                </label>
+                <button class="btn danger-outline" id="btn-reset-data" type="button">Reset to Default Sample Data</button>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIVERSAL MODAL -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-title">Modal</h3>
+        <button class="btn small ghost" id="modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="modal-body"></div>
+      <div class="modal-foot" id="modal-foot"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "tech_spartens_sih26032_v2";
+      const AGENCIES = [
+        "PACS (Primary Agricultural Credit Society)",
+        "State Food Corporation",
+        "Food Corporation of India (FCI)",
+        "APMC licensed trader",
+        "Rice mill / Flour mill",
+        "Farmer Producer Organisation (FPO)",
+        "Private trader",
+        "Cooperative society"
+      ];
+      const VEHICLE_TYPES = [
+        "Tractor trolley", "Mini truck", "Pickup van",
+        "Truck (6-wheel)", "Truck (10-wheel)", "Bullock cart"
+      ];
+
+      function defaultState() {
+        return {
+          settings: {
+            slotCapacity: 12,
+            graceMinutes: 30,
+            orgTitle: "From Farm to Procurement — Powered by Agri Stack",
+            autoPromote: true,
+            priorityFirst: true,
+            autoSave: true,
+            theme: "light"
+          },
+          slots: [
+            "08:00–09:00", "09:00–10:00", "10:00–11:00", "11:00–12:00",
+            "12:00–13:00", "14:00–15:00", "15:00–16:00", "16:00–17:00"
+          ],
+          crops: [
+            { id: "c1", crop: "Paddy", price: 2369, season: "Kharif 2025–26", note: "MSP (common grade)" },
+            { id: "c2", crop: "Wheat", price: 2585, season: "Rabi 2026–27", note: "MSP" },
+            { id: "c3", crop: "Maize", price: 2400, season: "Kharif 2025–26", note: "MSP" },
+            { id: "c4", crop: "Mustard", price: 6200, season: "Rabi 2026–27", note: "MSP" },
+            { id: "c5", crop: "Sugarcane", price: 355, season: "2025–26", note: "FRP" },
+            { id: "c6", crop: "Potato", price: null, season: "—", note: "Mandi market rate" }
+          ],
+          mandis: [
+            { id: "m1", name: "Shikrapur Procurement Centre", district: "Sample District", distanceKm: 6.4, capacity: 60, rate: 2440 },
+            { id: "m2", name: "Rampur Krishi Mandi", district: "Sample District", distanceKm: 9.2, capacity: 80, rate: 2410 },
+            { id: "m3", name: "Kishanganj FPO Hub", district: "Sample District", distanceKm: 12.8, capacity: 45, rate: 2595 },
+            { id: "m4", name: "Bhagalpur Grain Yard", district: "Sample District", distanceKm: 16.5, capacity: 100, rate: 2380 }
+          ],
+          farmers: [
+            { id: "AGRI-BR-48120001", name: "Savitri Devi", father: "Mahendra Prasad", village: "Rampur", district: "Sample District", state: "Bihar", phone: "+91 90000 30001", acres: 3.5, crop: "Paddy", estQty: 18, aadhaar: "XXXX XXXX 4821", priority: "Woman Farmer" },
+            { id: "AGRI-BR-48120002", name: "Raghunath Paswan", father: "Bhola Paswan", village: "Kishanganj", district: "Sample District", state: "Bihar", phone: "+91 90000 30002", acres: 2.0, crop: "Wheat", estQty: 24, aadhaar: "XXXX XXXX 7394", priority: "Small / Marginal" },
+            { id: "AGRI-BR-48120003", name: "Meena Kumari", father: "Suresh Prasad", village: "Bhagalpur", district: "Sample District", state: "Bihar", phone: "+91 90000 30003", acres: 4.2, crop: "Maize", estQty: 12.5, aadhaar: "XXXX XXXX 6158", priority: "Standard" },
+            { id: "AGRI-BR-48120004", name: "Nirmal Yadav", father: "Ramnath Yadav", village: "Madanpur", district: "Sample District", state: "Bihar", phone: "+91 90000 30004", acres: 3.0, crop: "Mustard", estQty: 16, aadhaar: "XXXX XXXX 2290", priority: "Senior Citizen" },
+            { id: "AGRI-BR-48120005", name: "Poonam Devi", father: "Dinesh Mandal", village: "Sitapur", district: "Sample District", state: "Bihar", phone: "+91 90000 30005", acres: 2.8, crop: "Paddy", estQty: 20, aadhaar: "XXXX XXXX 8810", priority: "Widow" },
+            { id: "AGRI-BR-48120006", name: "Arvind Kumar", father: "Lalan Singh", village: "Chandanpur", district: "Sample District", state: "Bihar", phone: "+91 90000 30006", acres: 5.5, crop: "Sugarcane", estQty: 30, aadhaar: "XXXX XXXX 5541", priority: "Standard" }
+          ],
+          bookings: [
+            { token: 1008, ref: "CB-2026-1008", farmerId: "AGRI-BR-48120001", farmer: "Savitri Devi", village: "Rampur", mandi: "Shikrapur Procurement Centre", crop: "Paddy", date: "2026-12-29", slot: "09:00–10:00", qty: 18, status: "confirmed", priority: "Woman Farmer", buyer: "Madhav Rice Mill", agency: "Rice mill / Flour mill", buyerPhone: "+91 90000 10001", license: "BR-APMC-11", buyerStatus: "approved", buyerQty: 18, buyerPrice: 2440, driver: "Ramesh Kumar", driverPhone: "+91 90000 20001", vehicle: "BR-01-XX-1001", vehicleType: "Tractor trolley", notes: "Verified via IVR", createdAt: "2026-12-28T16:40:00" },
+            { token: 1009, ref: "CB-2026-1009", farmerId: "AGRI-BR-48120002", farmer: "Raghunath Paswan", village: "Kishanganj", mandi: "Kishanganj FPO Hub", crop: "Wheat", date: "2026-12-29", slot: "10:00–11:00", qty: 24, status: "pending", priority: "Small / Marginal", buyer: "", agency: "", buyerPhone: "", license: "", buyerStatus: "none", buyerQty: null, buyerPrice: null, driver: "", driverPhone: "", vehicle: "", vehicleType: "", notes: "", createdAt: "2026-12-28T17:05:00" },
+            { token: 1010, ref: "CB-2026-1010", farmerId: "AGRI-BR-48120003", farmer: "Meena Kumari", village: "Bhagalpur", mandi: "Bhagalpur Grain Yard", crop: "Maize", date: "2026-12-30", slot: "11:00–12:00", qty: 12.5, status: "completed", priority: "Standard", buyer: "Kosi Grain Traders", agency: "APMC licensed trader", buyerPhone: "+91 90000 10003", license: "BR-APMC-13", buyerStatus: "pending", buyerQty: 12, buyerPrice: 2390, driver: "Ajay Singh", driverPhone: "+91 90000 20003", vehicle: "BR-10-XX-1003", vehicleType: "Mini truck", notes: "Moisture tested OK", createdAt: "2026-12-29T08:15:00" },
+            { token: 1011, ref: "CB-2026-1011", farmerId: "AGRI-BR-48120004", farmer: "Nirmal Yadav", village: "Madanpur", mandi: "Rampur Krishi Mandi", crop: "Mustard", date: "2026-12-30", slot: "14:00–15:00", qty: 16, status: "confirmed", priority: "Senior Citizen", buyer: "State Grain Corp", agency: "State Food Corporation", buyerPhone: "+91 90000 10004", license: "SFC-2026-04", buyerStatus: "approved", buyerQty: 16, buyerPrice: 6250, driver: "Sohan Mahto", driverPhone: "+91 90000 20004", vehicle: "BR-06-XX-4410", vehicleType: "Pickup van", notes: "Morning weighment", createdAt: "2026-12-29T08:40:00" },
+            { token: 1012, ref: "CB-2026-1012", farmerId: "AGRI-BR-48120005", farmer: "Poonam Devi", village: "Sitapur", mandi: "Shikrapur Procurement Centre", crop: "Paddy", date: "2026-12-31", slot: "09:00–10:00", qty: 20, status: "waitlisted", priority: "Widow", buyer: "", agency: "", buyerPhone: "", license: "", buyerStatus: "none", buyerQty: null, buyerPrice: null, driver: "", driverPhone: "", vehicle: "", vehicleType: "", notes: "Waiting for slot opening", createdAt: "2026-12-29T09:02:00" },
+            { token: 1013, ref: "CB-2026-1013", farmerId: "AGRI-BR-48120006", farmer: "Arvind Kumar", village: "Chandanpur", mandi: "Rampur Krishi Mandi", crop: "Sugarcane", date: "2026-12-31", slot: "15:00–16:00", qty: 30, status: "pending", priority: "Standard", buyer: "North Field FPO", agency: "Farmer Producer Organisation (FPO)", buyerPhone: "+91 90000 10006", license: "FPO-DEMO-06", buyerStatus: "pending", buyerQty: 28, buyerPrice: 380, driver: "", driverPhone: "", vehicle: "", vehicleType: "", notes: "", createdAt: "2026-12-29T09:15:00" },
+            { token: 1014, ref: "CB-2026-1014", farmerId: "AGRI-BR-48120001", farmer: "Savitri Devi", village: "Rampur", mandi: "Shikrapur Procurement Centre", crop: "Paddy", date: "2026-12-29", slot: "09:00–10:00", qty: 9, status: "waitlisted", priority: "Woman Farmer", buyer: "", agency: "", buyerPhone: "", license: "", buyerStatus: "none", buyerQty: null, buyerPrice: null, driver: "", driverPhone: "", vehicle: "", vehicleType: "", notes: "Extra harvest batch", createdAt: "2026-12-29T09:30:00" }
+          ],
+          staff: [
+            { id: "s1", name: "Farah Parveen", email: "farah.parveen@agristack.gov.in", designation: "District Agriculture Officer", added: "28 Dec 2026", access: "admin" },
+            { id: "s2", name: "Anita Kumari", email: "anita.kumari@agristack.gov.in", designation: "Block Agriculture Officer", added: "28 Dec 2026", access: "official" },
+            { id: "s3", name: "Ravi Kumar", email: "ravi.kumar@agristack.gov.in", designation: "Agriculture Coordinator", added: "29 Dec 2026", access: "none" }
+          ],
+          audit: [
+            { token: 1008, action: "confirmed", desc: "status: pending → confirmed", actor: "anita.kumari@agristack.gov.in", time: "29 Dec 2026, 09:12" },
+            { token: 1012, action: "waitlisted", desc: "priority booking added to waitlist queue", actor: "IVR system", time: "29 Dec 2026, 09:02" },
+            { token: 1011, action: "buyer approved", desc: "State Grain Corp approved @ ₹6,250/q", actor: "farah.parveen@agristack.gov.in", time: "29 Dec 2026, 08:55" },
+            { token: 1008, action: "created", desc: "booking received via 12-digit IVR hotline", actor: "IVR system", time: "28 Dec 2026, 16:40" }
+          ],
+          nextToken: 1015
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.bookings) && parsed.settings) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return defaultState();
+      }
+
+      let state = loadState();
+      let currentUser = { name: "Farah Parveen", email: "farah.parveen@agristack.gov.in", role: "admin" };
+      let expandedToken = null;
+      let toastTimer = null;
+      let ivrState = { active: false, step: "idle", farmerId: "AGRI-BR-48120001", lastSms: "" };
+
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+      const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+      const fmtDate = iso => {
+        if (!iso) return "—";
+        const d = new Date(iso + "T00:00:00");
+        return isNaN(d) ? iso : d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+      };
+      const fmtShortDate = iso => {
+        if (!iso) return "—";
+        const d = new Date(iso + "T00:00:00");
+        return isNaN(d) ? iso : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+      };
+      const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+      const isPriority = p => p && p !== "Standard";
+
+      function saveState() {
+        if (!state.settings.autoSave) return;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (typeof scheduleSbAutoPush === "function") scheduleSbAutoPush();
+      }
+
+      function toast(msg) {
+        const el = $("#toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+      }
+
+      function logAudit(token, action, desc) {
+        const now = new Date().toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+        state.audit.unshift({ token: token || "SYS", action, desc, actor: currentUser.email, time: now });
+        if (state.audit.length > 200) state.audit.pop();
+        saveState();
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute("data-theme", state.settings.theme || "light");
+      }
+
+      function toggleTheme() {
+        state.settings.theme = state.settings.theme === "dark" ? "light" : "dark";
+        applyTheme();
+        saveState();
+      }
+
+      function showScreen(name) {
+        $$(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + name));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (name === "landing") renderLandingPreview();
+        if (name === "app") renderAll();
+      }
+
+      const VIEW_META = {
+        overview: ["Procurement Dashboard & Operations", "Live demand, capacity utilization, MSP comparisons, and recent tokens."],
+        bookings: ["Bookings & Token Queue", "Search, filter, assign buyers/vehicles, print token slips, and auto-promote waitlist."],
+        ivr: ["Exotel 12-Digit IVR Simulator", "Simulate farmer calls, retrieve Agri Stack profiles, and dispatch SMS confirmations."],
+        farmers: ["Agri Stack Farmer Registry", "Create, edit, and verify farmer profiles with land parcel and priority flags."],
+        mandis: ["Mandis & Crop Reference Rates", "Control MSP/FRP benchmarks and nearest procurement centre rankings."],
+        assistant: ["Exceptions & Issue Resolution SOPs", "Offline rule engine for enrolment mismatches, disputes, and fallback protocols."],
+        staff: ["Staff Roles & Audit Trail", "Manage access levels and inspect the complete local change history."],
+        settings: ["Admin Control Center", "Configure slot capacity, waitlist rules, time windows, and JSON backup/restore."]
+      };
+
+      function showView(viewId) {
+        $$(".view-panel").forEach(p => p.classList.toggle("active", p.id === "view-" + viewId));
+        $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
+        const meta = VIEW_META[viewId] || ["Control Portal", ""];
+        $("#topbar-title").textContent = meta[0];
+        $("#topbar-sub").textContent = viewId === "overview" ? state.settings.orgTitle : meta[1];
+        $("#sidebar").classList.remove("open");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        renderAll();
+      }
+
+      /* Modal helpers */
+      function openModal(title, bodyHtml, footHtml) {
+        $("#modal-title").textContent = title;
+        $("#modal-body").innerHTML = bodyHtml;
+        $("#modal-foot").innerHTML = footHtml || `<button class="btn secondary" data-close-modal="1" type="button">Close</button>`;
+        $("#modal-backdrop").classList.add("open");
+      }
+      function closeModal() {
+        $("#modal-backdrop").classList.remove("open");
+      }
+
+      function bestMandi() {
+        if (!state.mandis.length) return { name: "District Procurement Centre", distanceKm: 5.0, rate: 2400 };
+        return [...state.mandis].sort((a, b) => a.distanceKm - b.distanceKm)[0];
+      }
+
+      function buildSmsText(b) {
+        const m = state.mandis.find(x => x.name === b.mandi) || bestMandi();
+        const cropObj = state.crops.find(c => c.crop === b.crop);
+        const rate = b.buyerPrice || m.rate || (cropObj && cropObj.price) || 2400;
+        return `Dear ${b.farmer},\nYour crop booking is ${b.status.toUpperCase()}.\nRef: ${b.ref} | Token: #${b.token}\nPickup: ${fmtShortDate(b.date)} · ${b.slot}\nCrop: ${b.crop} (${b.qty} q)\nSuggested Mandi: ${m.name} (${m.distanceKm} km)\nRef Price: ₹${Number(rate).toLocaleString("en-IN")}/q\nShow this SMS or Token # at the gate.\n— Team TECH SPARTENS (Agri Stack)`;
+      }
+
+      function promoteNextWaitlisted(dateFilter = null, slotFilter = null) {
+        const candidates = state.bookings.filter(b =>
+          b.status === "waitlisted" &&
+          (!dateFilter || b.date === dateFilter) &&
+          (!slotFilter || b.slot === slotFilter)
+        );
+        if (!candidates.length) return null;
+        candidates.sort((a, b) => {
+          if (state.settings.priorityFirst) {
+            const pa = isPriority(a.priority) ? 0 : 1;
+            const pb = isPriority(b.priority) ? 0 : 1;
+            if (pa !== pb) return pa - pb;
+          }
+          return new Date(a.createdAt) - new Date(b.createdAt);
+        });
+        const next = candidates[0];
+        next.status = "confirmed";
+        logAudit(next.token, "auto-promoted", `waitlisted → confirmed (${next.priority})`);
+        saveState();
+        return next;
+      }
+
+      function renderLandingPreview() {
+        const wrap = $("#landing-slot-preview");
+        const firstDate = state.bookings[0]?.date || "2026-12-29";
+        const previewSlots = state.slots.slice(0, 3);
+        wrap.innerHTML = previewSlots.map(sl => {
+          const used = state.bookings.filter(b => b.date === firstDate && b.slot === sl && b.status !== "cancelled" && b.status !== "no-show" && b.status !== "waitlisted").length;
+          const capVal = Math.max(1, Number(state.settings.slotCapacity));
+          const pct = Math.min(100, Math.round(used / capVal * 100));
+          return `<div class="mini-slot-row"><span>${esc(sl)}</span><strong>${used} / ${capVal} tokens</strong></div>
+                  <div class="bar-track"><i class="${pct >= 100 ? "full" : pct >= 75 ? "warn" : ""}" style="width:${pct}%"></i></div>`;
+        }).join("");
+      }
+
+      function syncBadges() {
+        $("#badge-bookings").textContent = state.bookings.length;
+        $("#badge-farmers").textContent = state.farmers.length;
+        $("#badge-audit").textContent = state.audit.length;
+        $("#active-user-name").textContent = currentUser.name;
+        $("#active-user-role").textContent = currentUser.role === "admin" ? "Administrator · Full control" : "Field Official · Operations";
+      }
+
+      function renderKpis() {
+        const active = state.bookings.filter(b => b.status !== "cancelled" && b.status !== "no-show");
+        const confirmed = state.bookings.filter(b => b.status === "confirmed" || b.status === "completed").length;
+        const waitlisted = state.bookings.filter(b => b.status === "waitlisted").length;
+        const totalQty = active.reduce((s, b) => s + Number(b.qty || 0), 0);
+        const dailyCap = state.slots.length * Number(state.settings.slotCapacity);
+        const dates = [...new Set(active.map(b => b.date))];
+        const avgUtil = dates.length && dailyCap ? Math.min(100, Math.round((active.length / (dates.length * dailyCap)) * 100)) : 0;
+        const approvedPrices = state.bookings.filter(b => b.buyerStatus === "approved" && b.buyerPrice).map(b => Number(b.buyerPrice));
+        const avgPrice = approvedPrices.length ? Math.round(approvedPrices.reduce((a, b) => a + b, 0) / approvedPrices.length) : 0;
+
+        const cards = [
+          ["Total Bookings", state.bookings.length, `${confirmed} confirmed/done`, ""],
+          ["Total Quantity", `${totalQty.toFixed(1)} q`, `${(totalQty / 10).toFixed(2)} tonnes`, "green"],
+          ["Active Farmers", state.farmers.length, `${state.farmers.filter(f => isPriority(f.priority)).length} priority`, "blue"],
+          ["Avg Slot Util.", `${avgUtil}%`, `${dailyCap} slots/day`, ""],
+          ["Waitlisted", waitlisted, state.settings.autoPromote ? "Auto-promote ON" : "Manual promote", "purple"],
+          ["Avg Buyer Rate", avgPrice ? `₹${avgPrice.toLocaleString("en-IN")}` : "—", "Approved / quintal", "amber"]
+        ];
+        $("#kpi-grid").innerHTML = cards.map(([l, v, s, tone]) =>
+          `<div class="kpi-card ${tone}"><span>${esc(l)}</span><strong>${esc(v)}</strong><small>${esc(s)}</small></div>`
+        ).join("");
+        $("#overview-cap-pill").textContent = `Daily capacity: ${dailyCap}`;
+      }
+
+      function renderCharts() {
+        /* 1. Demand vs Capacity Bar Chart (inline SVG) */
+        const dates = [...new Set(state.bookings.map(b => b.date))].sort();
+        const dailyCap = Math.max(1, state.slots.length * Number(state.settings.slotCapacity));
+        if (!dates.length) {
+          $("#chart-demand").innerHTML = `<div class="empty-state">No booking dates yet.</div>`;
+        } else {
+          const series = dates.map(d => ({
+            label: fmtShortDate(d),
+            active: state.bookings.filter(b => b.date === d && b.status !== "cancelled" && b.status !== "no-show" && b.status !== "waitlisted").length,
+            wait: state.bookings.filter(b => b.date === d && b.status === "waitlisted").length
+          }));
+          const maxVal = Math.max(5, ...series.map(s => s.active + s.wait));
+          const W = 560, H = 200, padL = 34, padB = 30, padT = 16, padR = 16;
+          const bw = Math.min(54, ((W - padL - padR) / series.length) * 0.56);
+          const step = (W - padL - padR) / series.length;
+          const yScale = v => H - padB - ((v / maxVal) * (H - padT - padB));
+
+          const bars = series.map((s, idx) => {
+            const x = padL + step * idx + (step - bw) / 2;
+            const hA = H - padB - yScale(s.active);
+            const hW = H - padB - yScale(s.wait);
+            return `<g>
+              <rect x="${x}" y="${yScale(s.active)}" width="${bw}" height="${hA}" rx="5" fill="var(--green)"></rect>
+              <rect x="${x}" y="${yScale(s.active + s.wait)}" width="${bw}" height="${hW}" rx="4" fill="var(--gold)"></rect>
+              <text x="${x + bw / 2}" y="${yScale(s.active + s.wait) - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${s.active + s.wait}</text>
+              <text x="${x + bw / 2}" y="${H - 10}" text-anchor="middle" font-size="11" fill="var(--muted)">${esc(s.label)}</text>
+            </g>`;
+          }).join("");
+
+          const capHint = `<line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--blue)" stroke-dasharray="5,4" stroke-width="1.5"></line>
+            <text x="${W - padR}" y="${padT - 4}" text-anchor="end" font-size="9.5" fill="var(--blue)" font-weight="700">Max/day: ${dailyCap}</text>`;
+
+          $("#chart-demand").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="200" role="img" aria-label="Demand by date chart">
+            <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--line-strong)" stroke-width="1"></line>
+            <text x="26" y="${H - padB + 4}" text-anchor="end" font-size="10" fill="var(--muted)">0</text>
+            <text x="26" y="${padT + 4}" text-anchor="end" font-size="10" fill="var(--muted)">${maxVal}</text>
+            ${capHint}
+            ${bars}
+          </svg>`;
+        }
+
+        /* 2. Top Crops Donut Chart */
+        const totals = {};
+        state.bookings.filter(b => b.status !== "cancelled" && b.status !== "no-show").forEach(b => {
+          totals[b.crop] = (totals[b.crop] || 0) + Number(b.qty || 0);
+        });
+        const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+        const sum = entries.reduce((a, [, v]) => a + v, 0);
+        const palette = ["#2c6a43", "#d4941f", "#356a9a", "#7252ad", "#c25546", "#4da19a"];
+        if (!sum) {
+          $("#chart-crops").innerHTML = `<div class="empty-state">No crop quantities recorded yet.</div>`;
+        } else {
+          let offset = 0;
+          const R = 56, C = 2 * Math.PI * R;
+          const arcs = entries.map(([name, val], i) => {
+            const frac = val / sum;
+            const dash = frac * C;
+            const seg = `<circle cx="76" cy="76" r="${R}" fill="none" stroke="${palette[i % palette.length]}" stroke-width="22" stroke-dasharray="${dash} ${C - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 76 76)"></circle>`;
+            offset += dash;
+            return seg;
+          }).join("");
+          const legend = entries.map(([name, val], i) =>
+            `<div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;gap:10px">
+              <span><i class="legend-dot" style="background:${palette[i % palette.length]}"></i>${esc(name)}</span>
+              <strong>${val.toFixed(1)} q (${Math.round(val / sum * 100)}%)</strong>
+            </div>`
+          ).join("");
+          $("#chart-crops").innerHTML = `<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+            <svg viewBox="0 0 152 152" width="152" height="152" role="img" aria-label="Top crops donut chart">
+              ${arcs}
+              <text x="76" y="72" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)">${sum.toFixed(0)} q</text>
+              <text x="76" y="88" text-anchor="middle" font-size="10" fill="var(--muted)">Total Vol.</text>
+            </svg>
+            <div style="flex:1;min-width:140px;display:grid;gap:7px">${legend}</div>
+          </div>`;
+        }
+      }
+
+      function renderOverviewPrices() {
+        $("#overview-price-grid").innerHTML = state.crops.map(c => {
+          const paid = state.bookings.filter(b => b.crop === c.crop && b.buyerStatus === "approved" && b.buyerPrice).map(b => Number(b.buyerPrice));
+          const avg = paid.length ? Math.round(paid.reduce((a, b) => a + b, 0) / paid.length) : null;
+          return `<article class="price-tile">
+            <strong style="font-size:12.5px">${esc(c.crop)}</strong>
+            <span class="price-val">${c.price ? `₹${Number(c.price).toLocaleString("en-IN")}` : "—"}</span>
+            <small>${esc(c.note)} · ${esc(c.season)}</small>
+            <div class="paid-line">Buyer avg: <strong>${avg ? `₹${avg.toLocaleString("en-IN")}/q` : "—"}</strong></div>
+          </article>`;
+        }).join("");
+      }
+
+      function renderOverviewSlots() {
+        const dates = [...new Set(state.bookings.map(b => b.date))].sort();
+        const sel = $("#overview-date-select");
+        const current = sel.value;
+        sel.innerHTML = `<option value="all">All dates combined</option>` + dates.map(d => `<option value="${esc(d)}">${esc(fmtDate(d))}</option>`).join("");
+        sel.value = [...sel.options].some(o => o.value === current) ? current : "all";
+        const chosenDate = sel.value;
+        const capVal = Math.max(1, Number(state.settings.slotCapacity));
+        $("#overview-slot-grid").innerHTML = state.slots.map(sl => {
+          const used = state.bookings.filter(b => (chosenDate === "all" || b.date === chosenDate) && b.slot === sl && b.status !== "cancelled" && b.status !== "no-show" && b.status !== "waitlisted").length;
+          const wait = state.bookings.filter(b => (chosenDate === "all" || b.date === chosenDate) && b.slot === sl && b.status === "waitlisted").length;
+          const max = chosenDate === "all" ? capVal * Math.max(1, dates.length) : capVal;
+          const pct = Math.min(100, Math.round(used / max * 100));
+          return `<div class="slot-card">
+            <div class="slot-card-top"><strong>${esc(sl)}</strong><span>${used}/${max}</span></div>
+            <div class="bar-track"><i class="${pct >= 100 ? "full" : pct >= 75 ? "warn" : ""}" style="width:${pct}%"></i></div>
+            <div class="slot-card-meta"><span>${pct}% full</span><span>${wait ? `${wait} waitlisted` : "Open"}</span></div>
+          </div>`;
+        }).join("");
+      }
+
+      function statusPillClass(st) {
+        return st === "confirmed" ? "blue" : st === "completed" ? "green" : st === "waitlisted" ? "purple" : (st === "cancelled" || st === "no-show") ? "red" : "amber";
+      }
+
+      function renderOverviewRecent() {
+        const recent = state.bookings.slice(0, 6);
+        $("#overview-recent-rows").innerHTML = recent.length ? recent.map(b => `<tr>
+          <td class="token-no">#${b.token}</td>
+          <td class="cell-main">${esc(b.farmer)}</td>
+          <td>${esc(b.village)}</td>
+          <td>${esc(b.crop)}</td>
+          <td>${esc(fmtShortDate(b.date))} · ${esc(b.slot)}</td>
+          <td>${esc(b.qty)}</td>
+          <td><span class="pill ${isPriority(b.priority) ? "purple" : ""}">${esc(b.priority)}</span></td>
+          <td><span class="pill ${statusPillClass(b.status)}">${esc(cap(b.status))}</span></td>
+          <td><button class="link-btn" data-slip="${b.token}" type="button">Slip</button></td>
+        </tr>`).join("") : `<tr><td colspan="9" class="empty-state">No bookings yet.</td></tr>`;
+      }
+
+      function syncBookingFilters() {
+        const populate = (id, label, values, formatter = v => v) => {
+          const el = $(id);
+          const prev = el.value || "all";
+          el.innerHTML = `<option value="all">${label}</option>` + values.map(v => `<option value="${esc(v)}">${esc(formatter(v))}</option>`).join("");
+          el.value = [...el.options].some(o => o.value === prev) ? prev : "all";
+        };
+        populate("#f-date", "All dates", [...new Set(state.bookings.map(b => b.date))].sort(), fmtDate);
+        populate("#f-crop", "All crops", state.crops.map(c => c.crop));
+        populate("#f-slot", "All slots", state.slots);
+      }
+
+      function filteredBookings() {
+        const q = $("#f-search").value.trim().toLowerCase();
+        const fD = $("#f-date").value;
+        const fC = $("#f-crop").value;
+        const fS = $("#f-slot").value;
+        const fSt = $("#f-status").value;
+        const fP = $("#f-priority").value;
+        return state.bookings.filter(b => {
+          if (fD !== "all" && b.date !== fD) return false;
+          if (fC !== "all" && b.crop !== fC) return false;
+          if (fS !== "all" && b.slot !== fS) return false;
+          if (fSt !== "all" && b.status !== fSt) return false;
+          if (fP === "priority" && !isPriority(b.priority)) return false;
+          if (fP === "standard" && isPriority(b.priority)) return false;
+          if (q) {
+            const hay = `${b.token} ${b.ref} ${b.farmer} ${b.farmerId} ${b.village} ${b.crop} ${b.mandi} ${b.vehicle} ${b.buyer}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderBookingsTable() {
+        syncBookingFilters();
+        const list = filteredBookings();
+        $("#bookings-meta").textContent = `${list.length} of ${state.bookings.length} displayed · Auto-promotion is ${state.settings.autoPromote ? "ON" : "OFF"} · Priority first is ${state.settings.priorityFirst ? "ON" : "OFF"}`;
+        $("#bookings-tbody").innerHTML = list.length ? list.map(b => {
+          const bStatusPill = b.buyerStatus === "approved" ? "green" : b.buyerStatus === "rejected" ? "red" : "amber";
+          const buyerHtml = b.buyer
+            ? `<div class="cell-main">${esc(b.buyer)}</div>
+               <div class="cell-sub">${b.buyerPrice ? `₹${Number(b.buyerPrice).toLocaleString("en-IN")}/q` : "Rate TBD"} · ${b.buyerQty ?? b.qty} q</div>
+               <span class="pill ${bStatusPill}" style="margin-top:4px">${esc(cap(b.buyerStatus))}</span>`
+            : `<span class="cell-sub">Unassigned</span>`;
+          const vehHtml = (b.vehicle || b.driver)
+            ? `<div class="cell-main mono">${esc(b.vehicle || "—")}</div><div class="cell-sub">${esc(b.driver || "—")} ${b.vehicleType ? `· ${esc(b.vehicleType)}` : ""}</div>`
+            : `<span class="cell-sub">Not assigned</span>`;
+
+          const mainRow = `<tr>
+            <td><div class="token-no">#${b.token}</div><div class="cell-sub mono">${esc(b.ref)}</div></td>
+            <td><div class="cell-main">${esc(b.farmer)}</div><div class="cell-sub mono">${esc(b.farmerId)}</div>${isPriority(b.priority) ? `<span class="pill purple" style="margin-top:4px">${esc(b.priority)}</span>` : ""}</td>
+            <td><div>${esc(b.village)}</div><div class="cell-sub">${esc(b.mandi || "—")}</div></td>
+            <td><div class="cell-main">${esc(b.crop)}</div><div class="cell-sub">${esc(b.qty)} q (${(b.qty / 10).toFixed(2)} t)</div></td>
+            <td><div>${esc(fmtShortDate(b.date))}</div><div class="cell-sub">${esc(b.slot)}</div></td>
+            <td>${buyerHtml}</td>
+            <td>${vehHtml}</td>
+            <td>
+              <select class="status-select ${esc(b.status)}" data-status-token="${b.token}" aria-label="Status for token ${b.token}">
+                ${["pending", "confirmed", "waitlisted", "completed", "cancelled", "no-show"].map(st => `<option value="${st}" ${b.status === st ? "selected" : ""}>${cap(st)}</option>`).join("")}
+              </select>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button class="btn xs secondary" data-toggle-expand="${b.token}" type="button">${expandedToken === b.token ? "Close" : "Edit"}</button>
+                <button class="btn xs ghost" data-slip="${b.token}" type="button">Slip</button>
+                <button class="btn xs ghost" data-sms="${b.token}" type="button">SMS</button>
+                <button class="btn xs danger-outline" data-delete-booking="${b.token}" type="button">Del</button>
+              </div>
+            </td>
+          </tr>`;
+
+          if (expandedToken !== b.token) return mainRow;
+
+          return mainRow + `<tr class="expanded-row"><td colspan="9">
+            <form class="inline-edit-form" data-edit-token="${b.token}" style="display:grid;gap:12px">
+              <div class="form-grid-3">
+                <label class="field">Buyer Name<input class="input" name="buyer" value="${esc(b.buyer)}"></label>
+                <label class="field">Buyer Agency
+                  <select class="select" name="agency"><option value="">Select agency</option>${AGENCIES.map(a => `<option ${b.agency === a ? "selected" : ""}>${esc(a)}</option>`).join("")}</select>
+                </label>
+                <label class="field">Buyer Status
+                  <select class="select" name="buyerStatus">
+                    ${["none", "pending", "approved", "rejected"].map(s => `<option value="${s}" ${b.buyerStatus === s ? "selected" : ""}>${cap(s)}</option>`).join("")}
+                  </select>
+                </label>
+                <label class="field">Buyer Price (₹/q)<input class="input" type="number" name="buyerPrice" value="${esc(b.buyerPrice ?? "")}"></label>
+                <label class="field">Buyer Qty (q)<input class="input" type="number" step="0.1" name="buyerQty" value="${esc(b.buyerQty ?? "")}"></label>
+                <label class="field">Licence No.<input class="input" name="license" value="${esc(b.license)}"></label>
+                <label class="field">Driver Name<input class="input" name="driver" value="${esc(b.driver)}"></label>
+                <label class="field">Driver Phone<input class="input" name="driverPhone" value="${esc(b.driverPhone)}"></label>
+                <label class="field">Vehicle No.<input class="input" name="vehicle" value="${esc(b.vehicle)}"></label>
+                <label class="field">Vehicle Type
+                  <select class="select" name="vehicleType"><option value="">Select type</option>${VEHICLE_TYPES.map(v => `<option ${b.vehicleType === v ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>
+                </label>
+                <label class="field">Pickup Slot
+                  <select class="select" name="slot">${state.slots.map(sl => `<option ${b.slot === sl ? "selected" : ""}>${esc(sl)}</option>`).join("")}</select>
+                </label>
+                <label class="field">Notes<input class="input" name="notes" value="${esc(b.notes)}"></label>
+              </div>
+              <div style="display:flex;gap:8px;justify-content:flex-end">
+                <button class="btn small secondary" type="button" data-toggle-expand="${b.token}">Cancel</button>
+                <button class="btn small" type="submit">Save Changes</button>
+              </div>
+            </form>
+          </td></tr>`;
+        }).join("") : `<tr><td colspan="9" class="empty-state">No bookings match your filters.</td></tr>`;
+      }
+
+      /* IVR Simulator */
+      function ivrMessages(lang, farmer, mandi) {
+        const cropPriceList = state.crops.filter(c => c.price).slice(0, 3).map(c => `${c.crop}: ₹${c.price}/q`).join("\n");
+        if (lang === "hi") {
+          return {
+            welcome: `नमस्ते! एग्री स्टैक किसान हेल्पलाइन (1800-1234-5678)।\nकिसान: ${farmer.name} (${farmer.village})\n1: पिकअप बुक करें\n2: मंडी भाव जानें\n3: समय बदलें\n4: अधिकारी से बात करें`,
+            prices: `आज के प्रमुख MSP भाव:\n${cropPriceList}\nनज़दीकी मंडी: ${mandi.name} (${mandi.distanceKm} km)`,
+            resched: `बुकिंग बदलने के लिए 'Bookings' टैब में टोकन चुनें या नया स्लॉट चुनकर # दबाएं।`,
+            agent: `कॉल अधिकारी को ट्रांसफ़र की जा रही है...\nआवश्यकतानुसार Exceptions टैब में टिकट लॉग किया गया।`
+          };
+        }
+        if (lang === "ta") {
+          return {
+            welcome: `வணக்கம்! அக்ரி ஸ்டாக் உழவர் உதவி எண் (1800-1234-5678).\nஉழவர்: ${farmer.name} (${farmer.village})\n1: டோக்கன் பதிவு\n2: சந்தை விலை\n3: நேரம் மாற்று\n4: அலுவலருடன் பேசு`,
+            prices: `இன்றைய MSP விலைகள்:\n${cropPriceList}\nஅருகிலுள்ள மண்டி: ${mandi.name} (${mandi.distanceKm} km)`,
+            resched: `முன்பதிவு நேரத்தை மாற்ற 'Bookings' பகுதியில் உங்கள் டோக்கனைத் தேர்ந்தெடுக்கவும்.`,
+            agent: `உங்கள் அழைப்பு அலுவலருக்கு மாற்றப்படுகிறது...\nகோரிக்கை பதிவு செய்யப்பட்டது.`
+          };
+        }
+        return {
+          welcome: `Welcome to Agri Stack IVR (1800-1234-5678).\nVerified Farmer: ${farmer.name} · ${farmer.village}\nCrop: ${farmer.crop} (${farmer.estQty} q est.)\nPress 1: Book Pickup\nPress 2: Market Prices\nPress 3: Reschedule\nPress 4: Speak to Agent`,
+          prices: `Today's Reference MSP Rates:\n${cropPriceList}\nNearest Mandi: ${mandi.name} (${mandi.distanceKm} km)`,
+          resched: `To reschedule an active token, select the new date/slot on the right or update it directly in Bookings.`,
+          agent: `Connecting you to a Block Agriculture Official...\nEscalation logged in the Audit Trail.`
+        };
+      }
+
+      function renderIvrControls() {
+        const fSel = $("#ivr-farmer-select");
+        const prevF = fSel.value || ivrState.farmerId;
+        fSel.innerHTML = state.farmers.map(f => `<option value="${esc(f.id)}">${esc(f.id)} · ${esc(f.name)} (${esc(f.crop)})</option>`).join("");
+        fSel.value = [...fSel.options].some(o => o.value === prevF) ? prevF : (state.farmers[0]?.id || "");
+        ivrState.farmerId = fSel.value;
+
+        const slSel = $("#ivr-slot");
+        const prevSl = slSel.value;
+        slSel.innerHTML = state.slots.map(s => `<option>${esc(s)}</option>`).join("");
+        if ([...slSel.options].some(o => o.value === prevSl)) slSel.value = prevSl;
+        if (!$("#ivr-date").value) $("#ivr-date").value = "2026-12-30";
+
+        const farmer = state.farmers.find(f => f.id === ivrState.farmerId) || state.farmers[0];
+        if (!ivrState.active && !ivrState.screenText) {
+          $("#ivr-screen").textContent = "Dial 1800-1234-5678\nPress 'Start Call' to connect farmer to Agri Stack IVR.\n\nNo internet required on farmer phone.";
+          $("#ivr-call-state").textContent = "READY";
+        } else if (ivrState.screenText) {
+          $("#ivr-screen").textContent = ivrState.screenText;
+        }
+        if (ivrState.lastSms) $("#ivr-sms-preview").textContent = ivrState.lastSms;
+      }
+
+      function ivrRunKey(key) {
+        const farmer = state.farmers.find(f => f.id === $("#ivr-farmer-select").value) || state.farmers[0];
+        if (!farmer) return;
+        const lang = $("#ivr-lang").value;
+        const msgs = ivrMessages(lang, farmer, bestMandi());
+        ivrState.active = true;
+        $("#ivr-call-state").textContent = "CONNECTED";
+        if (key === "1" || key === "#") {
+          createIvrBooking();
+        } else if (key === "2") {
+          ivrState.screenText = msgs.prices;
+          $("#ivr-screen").textContent = msgs.prices;
+          toast("IVR played current MSP & Mandi prices.");
+        } else if (key === "3") {
+          ivrState.screenText = msgs.resched;
+          $("#ivr-screen").textContent = msgs.resched;
+        } else if (key === "4") {
+          ivrState.screenText = msgs.agent;
+          $("#ivr-screen").textContent = msgs.agent;
+          logAudit("IVR", "agent escalation", `Farmer ${farmer.name} (${farmer.id}) requested live official callback`);
+          renderStaffAndAudit();
+          toast("Escalation logged for official callback.");
+        } else if (key === "0" || key === "*") {
+          ivrState.screenText = msgs.welcome;
+          $("#ivr-screen").textContent = msgs.welcome;
+        } else {
+          ivrState.screenText = `Pressed key [${key}].\n\n` + msgs.welcome;
+          $("#ivr-screen").textContent = ivrState.screenText;
+        }
+      }
+
+      function createIvrBooking() {
+        const farmer = state.farmers.find(f => f.id === $("#ivr-farmer-select").value);
+        if (!farmer) { toast("Select a farmer first."); return; }
+        const date = $("#ivr-date").value || "2026-12-30";
+        const slot = $("#ivr-slot").value || state.slots[0];
+        const qty = Number($("#ivr-qty").value) || Number(farmer.estQty) || 10;
+        const notes = $("#ivr-notes").value.trim();
+        const used = state.bookings.filter(b => b.date === date && b.slot === slot && b.status !== "cancelled" && b.status !== "no-show" && b.status !== "waitlisted").length;
+        const status = used >= Number(state.settings.slotCapacity) ? "waitlisted" : "confirmed";
+        const mandi = bestMandi();
+        const token = state.nextToken++;
+        const booking = {
+          token, ref: `CB-2026-${token}`, farmerId: farmer.id, farmer: farmer.name,
+          village: farmer.village, mandi: mandi.name, crop: farmer.crop, date, slot, qty,
+          status, priority: farmer.priority, buyer: "", agency: "", buyerPhone: "", license: "",
+          buyerStatus: "none", buyerQty: null, buyerPrice: null,
+          driver: "", driverPhone: "", vehicle: "", vehicleType: "",
+          notes: notes || "Booked via IVR Simulator", createdAt: new Date().toISOString()
+        };
+        state.bookings.unshift(booking);
+        const sms = buildSmsText(booking);
+        ivrState.lastSms = sms;
+        ivrState.screenText = `BOOKING ${status.toUpperCase()}!\nRef: ${booking.ref}\nToken: #${token}\nMandi: ${mandi.name} (${mandi.distanceKm} km)\nSMS dispatched to ${farmer.phone}`;
+        $("#ivr-screen").textContent = ivrState.screenText;
+        $("#ivr-sms-preview").textContent = sms;
+        logAudit(token, "ivr booking", `${farmer.name} · ${farmer.crop} ${qty} q · ${status}`);
+        renderAll();
+        toast(`Token #${token} (${status}) created via IVR!`);
+      }
+
+      /* Farmers View */
+      function renderFarmers() {
+        const q = $("#farmer-search").value.trim().toLowerCase();
+        const list = state.farmers.filter(f => !q || `${f.id} ${f.name} ${f.village} ${f.crop} ${f.priority}`.toLowerCase().includes(q));
+        $("#farmers-tbody").innerHTML = list.length ? list.map(f => `<tr>
+          <td class="mono" style="font-weight:700">${esc(f.id)}</td>
+          <td><div class="cell-main">${esc(f.name)}</div><div class="cell-sub">S/o / W/o ${esc(f.father)}</div></td>
+          <td>${esc(f.village)}<div class="cell-sub">${esc(f.district)}, ${esc(f.state)}</div></td>
+          <td>${esc(f.phone)}</td>
+          <td>${esc(f.acres)}</td>
+          <td><div class="cell-main">${esc(f.crop)}</div><div class="cell-sub">${esc(f.estQty)} q est.</div></td>
+          <td><span class="pill ${isPriority(f.priority) ? "purple" : ""}">${esc(f.priority)}</span></td>
+          <td>
+            <div class="row-actions">
+              <button class="btn xs secondary" data-edit-farmer="${esc(f.id)}" type="button">Edit</button>
+              <button class="btn xs danger-outline" data-delete-farmer="${esc(f.id)}" type="button">Del</button>
+            </div>
+          </td>
+        </tr>`).join("") : `<tr><td colspan="8" class="empty-state">No farmers match your search.</td></tr>`;
+      }
+
+      /* Mandis & Crops View */
+      function renderMandisAndCrops() {
+        $("#crops-tbody").innerHTML = state.crops.map(c => {
+          const paid = state.bookings.filter(b => b.crop === c.crop && b.buyerStatus === "approved" && b.buyerPrice).map(b => Number(b.buyerPrice));
+          const avg = paid.length ? Math.round(paid.reduce((a, b) => a + b, 0) / paid.length) : null;
+          return `<tr>
+            <td class="cell-main">${esc(c.crop)}</td>
+            <td>${c.price ? `₹${Number(c.price).toLocaleString("en-IN")}` : "—"}</td>
+            <td>${esc(c.season)}</td>
+            <td>${esc(c.note)}</td>
+            <td>${avg ? `₹${avg.toLocaleString("en-IN")}` : "—"}</td>
+            <td><div class="row-actions">
+              <button class="btn xs secondary" data-edit-crop="${esc(c.id)}" type="button">Edit</button>
+              <button class="btn xs danger-outline" data-del-crop="${esc(c.id)}" type="button">Del</button>
+            </div></td>
+          </tr>`;
+        }).join("");
+
+        $("#mandis-tbody").innerHTML = [...state.mandis].sort((a, b) => a.distanceKm - b.distanceKm).map(m => `<tr>
+          <td class="cell-main">${esc(m.name)}</td>
+          <td>${esc(m.district)}</td>
+          <td>${esc(m.distanceKm)} km</td>
+          <td>${esc(m.capacity)}</td>
+          <td>₹${Number(m.rate).toLocaleString("en-IN")}/q</td>
+          <td><div class="row-actions">
+            <button class="btn xs secondary" data-edit-mandi="${esc(m.id)}" type="button">Edit</button>
+            <button class="btn xs danger-outline" data-del-mandi="${esc(m.id)}" type="button">Del</button>
+          </div></td>
+        </tr>`).join("");
+      }
+
+      /* Assistant */
+      function syncAssistantSelect() {
+        const sel = $("#ast-booking");
+        const prev = sel.value;
+        sel.innerHTML = `<option value="">General issue (no token)</option>` + state.bookings.map(b => `<option value="${b.token}">#${b.token} · ${esc(b.farmer)} · ${esc(b.crop)}</option>`).join("");
+        if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+      }
+
+      const SOP_BANK = {
+        mismatch: [
+          "Verify farmer's Aadhaar last 4 digits and mobile number registered in Agri Stack.",
+          "Cross-check village revenue record or land parcel number with the Field Official.",
+          "If valid, add/update the farmer in the Farmers Registry view to prevent future IVR lookup failures.",
+          "Issue a provisional booking token flagged for physical document verification at the Mandi gate."
+        ],
+        stale: [
+          "Confirm actual harvested quantity (in quintals) during the call or at gate weighment.",
+          "Click Edit on the booking row to update Buyer Qty and add a weighment note.",
+          "Check if the difference exceeds 20% of the Agri Stack declared estimate; escalate large variances.",
+          "Re-send the updated SMS confirmation slip to the farmer."
+        ],
+        buyer: [
+          "Freeze the buyer status to 'Pending' inside the booking's Edit panel until resolved.",
+          "Compare the offered price against the Crop Reference Rate (MSP/FRP) in Mandis & Prices.",
+          "Verify electronic weighment receipt and moisture grade certificate from the Mandi clerk.",
+          "Document the final resolution note in the Audit Trail before marking Completed."
+        ],
+        noshow: [
+          "Wait until the configured grace period expires (currently adjustable in Control Center).",
+          "Change booking status to 'No-show' so the slot capacity is immediately freed.",
+          "If Auto-Promotion is enabled, the earliest priority waitlisted farmer automatically receives confirmation.",
+          "Offer the original farmer a rescheduled pickup slot on the next available date."
+        ],
+        network: [
+          "If the Exotel IVR call drops mid-flow, trigger an official callback using the farmer's registered phone.",
+          "Use the IVR Simulator quick form to complete booking offline in this portal.",
+          "Send the SMS confirmation text manually (use the 'SMS' button on the token row).",
+          "Export a JSON backup snapshot at end of shift to keep records safely stored."
+        ]
+      };
+
+      /* Staff & Audit */
+      function renderStaffAndAudit() {
+        const isAdmin = currentUser.role === "admin";
+        $("#staff-tbody").innerHTML = state.staff.map(s => `<tr>
+          <td class="cell-main">${esc(s.name)} ${s.email === currentUser.email ? `<span class="pill green">You</span>` : ""}</td>
+          <td>${esc(s.email)}</td>
+          <td>${esc(s.designation)}</td>
+          <td>${esc(s.added)}</td>
+          <td>
+            <select class="select" style="min-height:30px;padding:4px 8px;font-size:11.5px;width:auto" data-staff-role="${esc(s.id)}" ${!isAdmin || s.email === currentUser.email ? "disabled" : ""}>
+              <option value="none" ${s.access === "none" ? "selected" : ""}>Pending approval</option>
+              <option value="official" ${s.access === "official" ? "selected" : ""}>Official</option>
+              <option value="admin" ${s.access === "admin" ? "selected" : ""}>Administrator</option>
+            </select>
+          </td>
+          <td><button class="btn xs danger-outline" data-del-staff="${esc(s.id)}" ${!isAdmin || s.email === currentUser.email ? "disabled" : ""} type="button">Remove</button></td>
+        </tr>`).join("");
+
+        const q = $("#audit-search").value.trim().toLowerCase();
+        const items = state.audit.filter(a => !q || `${a.token} ${a.action} ${a.desc} ${a.actor}`.toLowerCase().includes(q));
+        $("#audit-list").innerHTML = items.length ? items.slice(0, 80).map(a => `<div class="audit-item">
+          <span class="token-no">#${esc(a.token)}</span>
+          <span class="pill ${a.action.includes("promoted") || a.action.includes("approved") ? "green" : a.action.includes("escalation") ? "red" : "amber"}">${esc(a.action)}</span>
+          <span>${esc(a.desc)}</span>
+          <span class="audit-meta">${esc(a.actor)} · ${esc(a.time)}</span>
+        </div>`).join("") : `<div class="empty-state">No matching audit entries.</div>`;
+      }
+
+      /* Settings View */
+      function renderSettings() {
+        $("#set-slot-cap").value = state.settings.slotCapacity;
+        $("#set-grace").value = state.settings.graceMinutes;
+        $("#set-org").value = state.settings.orgTitle;
+        $("#set-autopromote").checked = !!state.settings.autoPromote;
+        $("#set-priority-first").checked = !!state.settings.priorityFirst;
+        $("#set-autosave").checked = !!state.settings.autoSave;
+        $("#settings-slots-list").innerHTML = state.slots.map(sl =>
+          `<span class="pill green" style="font-size:12px;padding:6px 10px">${esc(sl)} <button type="button" data-del-slot="${esc(sl)}" style="border:0;background:none;color:var(--red);font-weight:900;padding:0 0 0 4px" aria-label="Remove slot ${esc(sl)}">×</button></span>`
+        ).join("");
+      }
+
+      function renderAll() {
+        syncBadges();
+        renderKpis();
+        renderCharts();
+        renderOverviewPrices();
+        renderOverviewSlots();
+        renderOverviewRecent();
+        renderBookingsTable();
+        renderIvrControls();
+        renderFarmers();
+        renderMandisAndCrops();
+        syncAssistantSelect();
+        renderStaffAndAudit();
+        renderSettings();
+      }
+
+      /* Modal Forms */
+      function openBookingModal() {
+        openModal("Create New Token Booking", `
+          <form id="modal-booking-form" style="display:grid;gap:12px">
+            <div class="form-grid">
+              <label class="field">Farmer (Agri Stack Registry)
+                <select class="select" name="farmerId" required>
+                  ${state.farmers.map(f => `<option value="${esc(f.id)}">${esc(f.name)} · ${esc(f.id)} (${esc(f.priority)})</option>`).join("")}
+                </select>
+              </label>
+              <label class="field">Crop
+                <select class="select" name="crop">${state.crops.map(c => `<option>${esc(c.crop)}</option>`).join("")}</select>
+              </label>
+              <label class="field">Pickup Date
+                <input class="input" type="date" name="date" value="2026-12-30" required>
+              </label>
+              <label class="field">Time Slot
+                <select class="select" name="slot">${state.slots.map(s => `<option>${esc(s)}</option>`).join("")}</select>
+              </label>
+              <label class="field">Quantity (quintals)
+                <input class="input" type="number" min="0.1" step="0.1" name="qty" value="15" required>
+              </label>
+              <label class="field">Suggested Mandi
+                <select class="select" name="mandi">${state.mandis.map(m => `<option>${esc(m.name)}</option>`).join("")}</select>
+              </label>
+              <label class="field form-full">Notes
+                <input class="input" name="notes" placeholder="Optional dispatch note">
+              </label>
+            </div>
+          </form>
+        `, `<button class="btn secondary" data-close-modal="1" type="button">Cancel</button>
+            <button class="btn" form="modal-booking-form" type="submit">Create Token</button>`);
+      }
+
+      function openFarmerModal(farmer = null) {
+        const f = farmer || { id: `AGRI-BR-48120${Math.floor(100 + Math.random() * 899)}`, name: "", father: "", village: "", district: "Sample District", state: "Bihar", phone: "+91 90000 ", acres: 2.5, crop: state.crops[0]?.crop || "Paddy", estQty: 15, aadhaar: "XXXX XXXX 0000", priority: "Standard" };
+        openModal(farmer ? "Edit Farmer Profile" : "Register Farmer in Agri Stack", `
+          <form id="modal-farmer-form" data-editing="${farmer ? esc(farmer.id) : ""}" style="display:grid;gap:12px">
+            <div class="form-grid">
+              <label class="field">Agri Stack Farmer ID<input class="input mono" name="id" value="${esc(f.id)}" ${farmer ? "readonly" : "required"}></label>
+              <label class="field">Full Name<input class="input" name="name" value="${esc(f.name)}" required></label>
+              <label class="field">Father / Spouse Name<input class="input" name="father" value="${esc(f.father)}"></label>
+              <label class="field">Phone<input class="input" name="phone" value="${esc(f.phone)}" required></label>
+              <label class="field">Village<input class="input" name="village" value="${esc(f.village)}" required></label>
+              <label class="field">District<input class="input" name="district" value="${esc(f.district)}"></label>
+              <label class="field">Primary Crop<select class="select" name="crop">${state.crops.map(c => `<option ${f.crop === c.crop ? "selected" : ""}>${esc(c.crop)}</option>`).join("")}</select></label>
+              <label class="field">Priority Category
+                <select class="select" name="priority">
+                  ${["Standard", "Small / Marginal", "Woman Farmer", "Widow", "Senior Citizen", "Perishable Crop"].map(p => `<option ${f.priority === p ? "selected" : ""}>${esc(p)}</option>`).join("")}
+                </select>
+              </label>
+              <label class="field">Land Area (acres)<input class="input" type="number" step="0.1" name="acres" value="${esc(f.acres)}"></label>
+              <label class="field">Declared Est. (quintals)<input class="input" type="number" step="0.1" name="estQty" value="${esc(f.estQty)}"></label>
+            </div>
+          </form>
+        `, `<button class="btn secondary" data-close-modal="1" type="button">Cancel</button>
+            <button class="btn" form="modal-farmer-form" type="submit">Save Farmer</button>`);
+      }
+
+      function openCropModal(crop = null) {
+        const c = crop || { id: "", crop: "", price: "", season: "Rabi 2026–27", note: "MSP" };
+        openModal(crop ? "Edit Crop Rate" : "Add New Crop Rate", `
+          <form id="modal-crop-form" data-editing="${esc(c.id)}" class="form-grid">
+            <label class="field">Crop Name<input class="input" name="crop" value="${esc(c.crop)}" required></label>
+            <label class="field">MSP / FRP (₹/quintal)<input class="input" type="number" name="price" value="${esc(c.price ?? "")}" placeholder="Leave blank for mandi rate"></label>
+            <label class="field">Season<input class="input" name="season" value="${esc(c.season)}"></label>
+            <label class="field">Note<input class="input" name="note" value="${esc(c.note)}"></label>
+          </form>
+        `, `<button class="btn secondary" data-close-modal="1" type="button">Cancel</button>
+            <button class="btn" form="modal-crop-form" type="submit">Save Crop</button>`);
+      }
+
+      function openMandiModal(mandi = null) {
+        const m = mandi || { id: "", name: "", district: "Sample District", distanceKm: 10, capacity: 50, rate: 2400 };
+        openModal(mandi ? "Edit Mandi Centre" : "Add Procurement Centre", `
+          <form id="modal-mandi-form" data-editing="${esc(m.id)}" class="form-grid">
+            <label class="field form-full">Centre / Mandi Name<input class="input" name="name" value="${esc(m.name)}" required></label>
+            <label class="field">District<input class="input" name="district" value="${esc(m.district)}" required></label>
+            <label class="field">Distance (km)<input class="input" type="number" step="0.1" name="distanceKm" value="${esc(m.distanceKm)}" required></label>
+            <label class="field">Daily Capacity<input class="input" type="number" name="capacity" value="${esc(m.capacity)}" required></label>
+            <label class="field">Top Rate (₹/q)<input class="input" type="number" name="rate" value="${esc(m.rate)}" required></label>
+          </form>
+        `, `<button class="btn secondary" data-close-modal="1" type="button">Cancel</button>
+            <button class="btn" form="modal-mandi-form" type="submit">Save Mandi</button>`);
+      }
+
+      function openStaffModal() {
+        openModal("Add Staff Member", `
+          <form id="modal-staff-form" class="form-grid">
+            <label class="field">Full Name<input class="input" name="name" required></label>
+            <label class="field">Official Email<input class="input" type="email" name="email" required></label>
+            <label class="field">Designation<input class="input" name="designation" placeholder="e.g. Mandi Inspector" required></label>
+            <label class="field">Initial Role
+              <select class="select" name="access"><option value="official">Official</option><option value="admin">Administrator</option><option value="none">Pending approval</option></select>
+            </label>
+          </form>
+        `, `<button class="btn secondary" data-close-modal="1" type="button">Cancel</button>
+            <button class="btn" form="modal-staff-form" type="submit">Add Staff</button>`);
+      }
+
+      function openSlipModal(b) {
+        openModal(`Token Slip — #${b.token}`, `
+          <div class="slip-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px">
+              <div>
+                <strong style="font-size:15px">Crop Booking Token · SIH26032</strong>
+                <div style="font-size:11px;color:var(--muted)">Team TECH SPARTENS · Agri Stack Verified</div>
+              </div>
+              <span class="pill ${statusPillClass(b.status)}" style="font-size:12px">${esc(b.status.toUpperCase())}</span>
+            </div>
+            <dl class="slip-grid">
+              <div><dt>Token Number</dt><dd class="mono" style="font-size:20px;color:var(--green)">#${b.token}</dd></div>
+              <div><dt>Reference ID</dt><dd class="mono">${esc(b.ref)}</dd></div>
+              <div><dt>Farmer Name</dt><dd>${esc(b.farmer)}</dd></div>
+              <div><dt>Farmer ID</dt><dd class="mono">${esc(b.farmerId)}</dd></div>
+              <div><dt>Crop &amp; Quantity</dt><dd>${esc(b.crop)} · ${esc(b.qty)} quintals</dd></div>
+              <div><dt>Priority</dt><dd>${esc(b.priority)}</dd></div>
+              <div><dt>Pickup Date &amp; Slot</dt><dd>${esc(fmtDate(b.date))} · ${esc(b.slot)}</dd></div>
+              <div><dt>Assigned Mandi</dt><dd>${esc(b.mandi || "—")}</dd></div>
+              <div><dt>Buyer</dt><dd>${esc(b.buyer || "Not assigned")} ${b.buyerPrice ? `(@ ₹${b.buyerPrice}/q)` : ""}</dd></div>
+              <div><dt>Vehicle / Driver</dt><dd>${esc(b.vehicle || "—")} ${b.driver ? `· ${esc(b.driver)}` : ""}</dd></div>
+            </dl>
+          </div>
+        `, `<button class="btn secondary" data-close-modal="1" type="button">Close</button>
+            <button class="btn" id="btn-print-slip" type="button">🖨 Print Token Slip</button>`);
+        $("#btn-print-slip").onclick = () => window.print();
+      }
+
+      function copyFallback(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => toast("Copied to clipboard.")).catch(() => legacyCopy(text));
+        } else {
+          legacyCopy(text);
+        }
+      }
+      function legacyCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); toast("Copied to clipboard."); } catch (e) { toast("Select and copy manually."); }
+        document.body.removeChild(ta);
+      }
+
+      function exportCsv() {
+        const header = ["Token", "Ref", "Farmer ID", "Farmer", "Village", "Mandi", "Crop", "Qty (q)", "Date", "Slot", "Priority", "Status", "Buyer", "Buyer Rate", "Vehicle", "Driver"];
+        const rows = filteredBookings().map(b => [b.token, b.ref, b.farmerId, b.farmer, b.village, b.mandi, b.crop, b.qty, b.date, b.slot, b.priority, b.status, b.buyer, b.buyerPrice ?? "", b.vehicle, b.driver]);
+        const csv = [header, ...rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        const a = document.createElement("a"); a.href = url; a.download = "crop-bookings-sih26032.csv"; a.click();
+        URL.revokeObjectURL(url);
+        toast("CSV exported successfully.");
+      }
+
+      function exportJson() {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+        const a = document.createElement("a"); a.href = url; a.download = "tech-spartens-portal-backup.json"; a.click();
+        URL.revokeObjectURL(url);
+        toast("Full JSON backup downloaded.");
+      }
+
+      /* Global Event Delegation */
+      document.addEventListener("click", e => {
+        const go = e.target.closest("[data-go-screen]");
+        if (go) { showScreen(go.dataset.goScreen); return; }
+
+        const nav = e.target.closest("[data-view]");
+        if (nav) { showView(nav.dataset.view); return; }
+
+        const jump = e.target.closest("[data-jump-view]");
+        if (jump) { showView(jump.dataset.jumpView); return; }
+
+        const qRole = e.target.closest("[data-quick-role]");
+        if (qRole) {
+          const r = qRole.dataset.quickRole;
+          currentUser = r === "admin"
+            ? { name: "Farah Parveen", email: "farah.parveen@agristack.gov.in", role: "admin" }
+            : { name: "Anita Kumari", email: "anita.kumari@agristack.gov.in", role: "official" };
+          showScreen("app");
+          toast(`Signed in as ${currentUser.name} (${r}).`);
+          return;
+        }
+
+        if (e.target.closest("[data-close-modal]") || e.target.id === "modal-backdrop") { closeModal(); return; }
+
+        const key = e.target.closest("[data-key]");
+        if (key) { ivrRunKey(key.dataset.key); return; }
+
+        const exp = e.target.closest("[data-toggle-expand]");
+        if (exp) {
+          const t = Number(exp.dataset.toggleExpand);
+          expandedToken = expandedToken === t ? null : t;
+          renderBookingsTable();
+          return;
+        }
+
+        const slip = e.target.closest("[data-slip]");
+        if (slip) {
+          const b = state.bookings.find(x => x.token === Number(slip.dataset.slip));
+          if (b) openSlipModal(b);
+          return;
+        }
+
+        const sms = e.target.closest("[data-sms]");
+        if (sms) {
+          const b = state.bookings.find(x => x.token === Number(sms.dataset.sms));
+          if (!b) return;
+          const text = buildSmsText(b);
+          openModal(`SMS Preview — Token #${b.token}`, `<div class="sms-bubble">${esc(text)}</div>`,
+            `<button class="btn secondary" data-close-modal="1" type="button">Close</button>
+             <button class="btn" id="btn-copy-sms" type="button">Copy SMS Text</button>`);
+          $("#btn-copy-sms").onclick = () => copyFallback(text);
+          return;
+        }
+
+        const delB = e.target.closest("[data-delete-booking]");
+        if (delB) {
+          const t = Number(delB.dataset.deleteBooking);
+          openModal("Delete Token Booking", `<p style="margin:0">Permanently delete booking <strong>#${t}</strong> from local records?</p>`,
+            `<button class="btn secondary" data-close-modal="1" type="button">Cancel</button>
+             <button class="btn danger" id="confirm-del-b" type="button">Delete Booking</button>`);
+          $("#confirm-del-b").onclick = () => {
+            const target = state.bookings.find(x => x.token === t);
+            state.bookings = state.bookings.filter(x => x.token !== t);
+            logAudit(t, "deleted", `removed booking for ${target?.farmer || "unknown"}`);
+            if (state.settings.autoPromote && target && target.status !== "cancelled" && target.status !== "waitlisted") {
+              const promoted = promoteNextWaitlisted(target.date, target.slot) || promoteNextWaitlisted();
+              if (promoted) toast(`Booking #${t} deleted. Waitlisted #${promoted.token} auto-promoted!`);
+              else toast(`Booking #${t} deleted.`);
+            } else {
+              toast(`Booking #${t} deleted.`);
+            }
+            closeModal();
+            saveState();
+            renderAll();
+          };
+          return;
+        }
+
+        const editF = e.target.closest("[data-edit-farmer]");
+        if (editF) { openFarmerModal(state.farmers.find(f => f.id === editF.dataset.editFarmer)); return; }
+
+        const delF = e.target.closest("[data-delete-farmer]");
+        if (delF) {
+          const id = delF.dataset.deleteFarmer;
+          state.farmers = state.farmers.filter(f => f.id !== id);
+          logAudit("REG", "farmer removed", `removed ${id}`);
+          saveState(); renderAll(); toast(`Farmer ${id} removed.`);
+          return;
+        }
+
+        const editC = e.target.closest("[data-edit-crop]");
+        if (editC) { openCropModal(state.crops.find(c => c.id === editC.dataset.editCrop)); return; }
+
+        const delC = e.target.closest("[data-del-crop]");
+        if (delC) {
+          state.crops = state.crops.filter(c => c.id !== delC.dataset.delCrop);
+          logAudit("RATE", "crop removed", "removed crop from rate sheet");
+          saveState(); renderAll(); toast("Crop removed.");
+          return;
+        }
+
+        const editM = e.target.closest("[data-edit-mandi]");
+        if (editM) { openMandiModal(state.mandis.find(m => m.id === editM.dataset.editMandi)); return; }
+
+        const delM = e.target.closest("[data-del-mandi]");
+        if (delM) {
+          state.mandis = state.mandis.filter(m => m.id !== delM.dataset.delMandi);
+          logAudit("MANDI", "centre removed", "removed procurement centre");
+          saveState(); renderAll(); toast("Mandi centre removed.");
+          return;
+        }
+
+        const delS = e.target.closest("[data-del-staff]");
+        if (delS) {
+          state.staff = state.staff.filter(s => s.id !== delS.dataset.delStaff);
+          logAudit("STAFF", "removed", "staff account removed");
+          saveState(); renderStaffAndAudit(); toast("Staff member removed.");
+          return;
+        }
+
+        const delSlot = e.target.closest("[data-del-slot]");
+        if (delSlot) {
+          if (state.slots.length <= 1) { toast("At least 1 time slot is required."); return; }
+          state.slots = state.slots.filter(sl => sl !== delSlot.dataset.delSlot);
+          logAudit("CFG", "slot removed", delSlot.dataset.delSlot);
+          saveState(); renderAll(); toast("Time slot removed.");
+          return;
+        }
+      });
+
+      document.addEventListener("change", e => {
+        const stSel = e.target.closest("[data-status-token]");
+        if (stSel) {
+          const t = Number(stSel.dataset.statusToken);
+          const b = state.bookings.find(x => x.token === t);
+          if (!b) return;
+          const old = b.status;
+          b.status = stSel.value;
+          logAudit(t, "status changed", `${old} → ${b.status}`);
+          if (state.settings.autoPromote && (b.status === "cancelled" || b.status === "no-show") && old !== "waitlisted") {
+            const promoted = promoteNextWaitlisted(b.date, b.slot) || promoteNextWaitlisted();
+            if (promoted) toast(`#${t} set to ${b.status}. Priority waitlist #${promoted.token} auto-promoted!`);
+            else toast(`Token #${t} updated to ${b.status}.`);
+          } else {
+            toast(`Token #${t} updated to ${b.status}.`);
+          }
+          saveState(); renderAll();
+          return;
+        }
+
+        const roleSel = e.target.closest("[data-staff-role]");
+        if (roleSel) {
+          const s = state.staff.find(x => x.id === roleSel.dataset.staffRole);
+          if (s) {
+            s.access = roleSel.value;
+            logAudit("STAFF", "role updated", `${s.name} → ${s.access}`);
+            saveState(); renderStaffAndAudit(); toast(`${s.name} set to ${s.access}.`);
+          }
+        }
+      });
+
+      document.addEventListener("submit", e => {
+        const form = e.target;
+        if (form.id === "signin-form") {
+          e.preventDefault();
+          const email = $("#login-email").value.trim().toLowerCase();
+          const found = state.staff.find(s => s.email.toLowerCase() === email);
+          if (found && found.access === "none") {
+            $("#signin-msg").textContent = "This account is pending administrator approval.";
+            return;
+          }
+          currentUser = found
+            ? { name: found.name, email: found.email, role: found.access }
+            : { name: "Official User", email, role: "admin" };
+          showScreen("app");
+          toast(`Welcome back, ${currentUser.name}.`);
+          return;
+        }
+
+        if (form.id === "modal-booking-form") {
+          e.preventDefault();
+          const fd = new FormData(form);
+          const f = state.farmers.find(x => x.id === fd.get("farmerId"));
+          if (!f) return;
+          const date = String(fd.get("date"));
+          const slot = String(fd.get("slot"));
+          const used = state.bookings.filter(b => b.date === date && b.slot === slot && b.status !== "cancelled" && b.status !== "no-show" && b.status !== "waitlisted").length;
+          const status = used >= Number(state.settings.slotCapacity) ? "waitlisted" : "confirmed";
+          const token = state.nextToken++;
+          state.bookings.unshift({
+            token, ref: `CB-2026-${token}`, farmerId: f.id, farmer: f.name, village: f.village,
+            mandi: String(fd.get("mandi")), crop: String(fd.get("crop")), date, slot,
+            qty: Number(fd.get("qty")), status, priority: f.priority,
+            buyer: "", agency: "", buyerPhone: "", license: "", buyerStatus: "none", buyerQty: null, buyerPrice: null,
+            driver: "", driverPhone: "", vehicle: "", vehicleType: "",
+            notes: String(fd.get("notes") || ""), createdAt: new Date().toISOString()
+          });
+          logAudit(token, "created", `${f.name} · ${status}`);
+          closeModal(); saveState(); renderAll(); toast(`Booking #${token} created (${status}).`);
+          return;
+        }
+
+        if (form.matches(".inline-edit-form")) {
+          e.preventDefault();
+          const t = Number(form.dataset.editToken);
+          const b = state.bookings.find(x => x.token === t);
+          if (!b) return;
+          const fd = new FormData(form);
+          ["buyer", "agency", "buyerStatus", "license", "driver", "driverPhone", "vehicle", "vehicleType", "slot", "notes"].forEach(k => b[k] = String(fd.get(k) || ""));
+          b.buyerPrice = fd.get("buyerPrice") ? Number(fd.get("buyerPrice")) : null;
+          b.buyerQty = fd.get("buyerQty") ? Number(fd.get("buyerQty")) : null;
+          logAudit(t, "details updated", `updated buyer/vehicle/slot details`);
+          expandedToken = null; saveState(); renderAll(); toast(`Token #${t} saved.`);
+          return;
+        }
+
+        if (form.id === "modal-farmer-form") {
+          e.preventDefault();
+          const fd = new FormData(form);
+          const editId = form.dataset.editing;
+          const record = {
+            id: String(fd.get("id")).trim().toUpperCase(),
+            name: String(fd.get("name")).trim(),
+            father: String(fd.get("father")).trim(),
+            phone: String(fd.get("phone")).trim(),
+            village: String(fd.get("village")).trim(),
+            district: String(fd.get("district")).trim(),
+            state: "Bihar",
+            crop: String(fd.get("crop")),
+            priority: String(fd.get("priority")),
+            acres: Number(fd.get("acres")) || 0,
+            estQty: Number(fd.get("estQty")) || 0,
+            aadhaar: "XXXX XXXX " + Math.floor(1000 + Math.random() * 8999)
+          };
+          if (editId) {
+            const idx = state.farmers.findIndex(x => x.id === editId);
+            if (idx >= 0) state.farmers[idx] = { ...state.farmers[idx], ...record };
+            logAudit("REG", "farmer updated", record.id);
+          } else {
+            if (state.farmers.some(x => x.id === record.id)) { toast("Farmer ID already exists."); return; }
+            state.farmers.unshift(record);
+            logAudit("REG", "farmer added", `${record.name} (${record.id})`);
+          }
+          closeModal(); saveState(); renderAll(); toast(`Farmer ${record.name} saved.`);
+          return;
+        }
+
+        if (form.id === "modal-crop-form") {
+          e.preventDefault();
+          const fd = new FormData(form);
+          const editId = form.dataset.editing;
+          const rec = {
+            id: editId || "c" + Date.now(),
+            crop: String(fd.get("crop")).trim(),
+            price: fd.get("price") ? Number(fd.get("price")) : null,
+            season: String(fd.get("season")).trim(),
+            note: String(fd.get("note")).trim()
+          };
+          if (editId) {
+            const idx = state.crops.findIndex(c => c.id === editId);
+            if (idx >= 0) state.crops[idx] = rec;
+          } else state.crops.push(rec);
+          logAudit("RATE", editId ? "crop updated" : "crop added", rec.crop);
+          closeModal(); saveState(); renderAll(); toast(`Crop ${rec.crop} saved.`);
+          return;
+        }
+
+        if (form.id === "modal-mandi-form") {
+          e.preventDefault();
+          const fd = new FormData(form);
+          const editId = form.dataset.editing;
+          const rec = {
+            id: editId || "m" + Date.now(),
+            name: String(fd.get("name")).trim(),
+            district: String(fd.get("district")).trim(),
+            distanceKm: Number(fd.get("distanceKm")) || 1,
+            capacity: Number(fd.get("capacity")) || 40,
+            rate: Number(fd.get("rate")) || 2000
+          };
+          if (editId) {
+            const idx = state.mandis.findIndex(m => m.id === editId);
+            if (idx >= 0) state.mandis[idx] = rec;
+          } else state.mandis.push(rec);
+          logAudit("MANDI", editId ? "centre updated" : "centre added", rec.name);
+          closeModal(); saveState(); renderAll(); toast(`Mandi ${rec.name} saved.`);
+          return;
+        }
+
+        if (form.id === "modal-staff-form") {
+          e.preventDefault();
+          const fd = new FormData(form);
+          const rec = {
+            id: "s" + Date.now(),
+            name: String(fd.get("name")).trim(),
+            email: String(fd.get("email")).trim().toLowerCase(),
+            designation: String(fd.get("designation")).trim(),
+            added: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
+            access: String(fd.get("access"))
+          };
+          state.staff.push(rec);
+          logAudit("STAFF", "added", `${rec.name} (${rec.access})`);
+          closeModal(); saveState(); renderStaffAndAudit(); toast(`${rec.name} added to staff.`);
+          return;
+        }
+
+        if (form.id === "assistant-form") {
+          e.preventDefault();
+          const cat = $("#ast-category").value;
+          const token = $("#ast-booking").value;
+          const desc = $("#ast-desc").value.trim();
+          const steps = SOP_BANK[cat] || [];
+          $("#ast-output").innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <strong>Resolution Checklist ${token ? `(Token #${esc(token)})` : ""}</strong>
+              <span class="pill green">Ready</span>
+            </div>
+            ${desc ? `<p style="margin:0 0 10px;color:var(--muted)"><em>Context:</em> ${esc(desc)}</p>` : ""}
+            <ol style="margin:0;padding-left:18px;display:grid;gap:7px">
+              ${steps.map(st => `<li>${esc(st)}</li>`).join("")}
+            </ol>`;
+          toast("SOP checklist generated offline.");
+        }
+      });
+
+      /* Direct Control Wiring */
+      $("#theme-toggle-ribbon").onclick = toggleTheme;
+      $("#theme-toggle-side").onclick = toggleTheme;
+      $("#quick-enter-landing").onclick = () => { showScreen("app"); showView("overview"); };
+      $("#hero-open-admin").onclick = () => { showScreen("app"); showView("overview"); };
+      $("#hero-open-ivr").onclick = () => { showScreen("app"); showView("ivr"); };
+      $("#mobile-menu-btn").onclick = () => $("#sidebar").classList.toggle("open");
+      $("#btn-export-csv").onclick = exportCsv;
+      $("#btn-new-booking-top").onclick = openBookingModal;
+      $("#btn-new-booking-view").onclick = openBookingModal;
+      $("#btn-add-farmer").onclick = () => openFarmerModal(null);
+      $("#btn-add-crop").onclick = () => openCropModal(null);
+      $("#btn-add-mandi").onclick = () => openMandiModal(null);
+      $("#btn-add-staff").onclick = openStaffModal;
+      $("#btn-export-json").onclick = exportJson;
+
+      $("#btn-promote-waitlist").onclick = () => {
+        const promoted = promoteNextWaitlisted();
+        if (promoted) { renderAll(); toast(`Waitlisted #${promoted.token} (${promoted.farmer}) promoted to Confirmed!`); }
+        else toast("No waitlisted bookings in queue.");
+      };
+
+      $("#btn-save-settings").onclick = () => {
+        state.settings.slotCapacity = Math.max(1, Number($("#set-slot-cap").value) || 12);
+        state.settings.graceMinutes = Math.max(5, Number($("#set-grace").value) || 30);
+        state.settings.orgTitle = $("#set-org").value.trim() || "From Farm to Procurement — Powered by Agri Stack";
+        state.settings.autoPromote = $("#set-autopromote").checked;
+        state.settings.priorityFirst = $("#set-priority-first").checked;
+        state.settings.autoSave = $("#set-autosave").checked;
+        logAudit("CFG", "rules updated", `cap=${state.settings.slotCapacity}, autoPromote=${state.settings.autoPromote}`);
+        saveState(); renderAll(); toast("Token Engine rules updated live.");
+      };
+
+      $("#btn-add-slot").onclick = () => {
+        const val = $("#new-slot-input").value.trim();
+        if (!val) return;
+        if (state.slots.includes(val)) { toast("Slot already exists."); return; }
+        state.slots.push(val);
+        $("#new-slot-input").value = "";
+        logAudit("CFG", "slot added", val);
+        saveState(); renderAll(); toast(`Slot ${val} added.`);
+      };
+
+      $("#input-import-json").onchange = e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed.bookings || !parsed.settings) throw new Error("Invalid schema");
+            state = parsed;
+            saveState(); applyTheme(); renderAll();
+            toast("JSON backup restored successfully!");
+          } catch (err) {
+            toast("Invalid backup JSON file.");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      };
+
+      $("#btn-reset-data").onclick = () => {
+        openModal("Reset All Portal Data", `<p style="margin:0">This restores the default SIH26032 sample dataset and clears custom edits stored in this browser.</p>`,
+          `<button class="btn secondary" data-close-modal="1" type="button">Cancel</button>
+           <button class="btn danger" id="confirm-reset-all" type="button">Yes, Reset Everything</button>`);
+        $("#confirm-reset-all").onclick = () => {
+          state = defaultState();
+          try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+          closeModal(); applyTheme(); renderAll();
+          toast("Portal reset to default sample dataset.");
+        };
+      };
+
+      $("#ast-log-btn").onclick = () => {
+        const token = $("#ast-booking").value || "SOP";
+        const cat = $("#ast-category").value;
+        const desc = $("#ast-desc").value.trim() || `Reviewed ${cat} protocol`;
+        logAudit(token, "issue note", desc);
+        renderStaffAndAudit();
+        toast("Issue note logged to Audit Trail.");
+      };
+
+      $("#btn-clear-audit").onclick = () => {
+        state.audit = [];
+        saveState(); renderStaffAndAudit(); toast("Audit log cleared.");
+      };
+
+      /* IVR buttons */
+      $("#ivr-call-btn").onclick = () => ivrRunKey("0");
+      $("#ivr-end-btn").onclick = () => {
+        ivrState.active = false;
+        ivrState.screenText = "Call ended.\nThank you for using Agri Stack IVR.\n\nPress 'Start Call' to dial again.";
+        $("#ivr-screen").textContent = ivrState.screenText;
+        $("#ivr-call-state").textContent = "ENDED";
+      };
+      $("#ivr-reset-btn").onclick = () => {
+        ivrState = { active: false, step: "idle", farmerId: state.farmers[0]?.id || "", lastSms: "", screenText: "" };
+        renderIvrControls();
+        toast("IVR simulator reset.");
+      };
+      $("#ivr-book-now").onclick = createIvrBooking;
+      $("#ivr-check-prices").onclick = () => ivrRunKey("2");
+      $("#ivr-escalate-btn").onclick = () => ivrRunKey("4");
+      $("#ivr-speak-btn").onclick = () => {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance($("#ivr-screen").textContent);
+          u.lang = $("#ivr-lang").value === "hi" ? "hi-IN" : $("#ivr-lang").value === "ta" ? "ta-IN" : "en-IN";
+          window.speechSynthesis.speak(u);
+          toast("Reading IVR prompt aloud...");
+        } else {
+          toast("Voice readout not supported in this browser.");
+        }
+      };
+
+      /* Live Filter listeners */
+      ["#f-search", "#f-date", "#f-crop", "#f-slot", "#f-status", "#f-priority"].forEach(sel => {
+        $(sel).addEventListener("input", renderBookingsTable);
+        $(sel).addEventListener("change", renderBookingsTable);
+      });
+      $("#f-clear").onclick = () => {
+        $("#f-search").value = "";
+        ["#f-date", "#f-crop", "#f-slot", "#f-status", "#f-priority"].forEach(sel => $(sel).value = "all");
+        renderBookingsTable();
+      };
+      $("#farmer-search").addEventListener("input", renderFarmers);
+      $("#audit-search").addEventListener("input", renderStaffAndAudit);
+      $("#overview-date-select").addEventListener("change", renderOverviewSlots);
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") closeModal();
+      });
+
+
+      /* === Shared Supabase Sync (Portal <-> IVR) === */
+      const SB_CFG_KEY = "tech_spartens_supabase_cfg";
+      let sbClient = null;
+      function loadSbCfg() {
+        try { return JSON.parse(localStorage.getItem(SB_CFG_KEY) || "null"); } catch { return null; }
+      }
+      function saveSbCfg(cfg) {
+        try {
+          if (cfg) localStorage.setItem(SB_CFG_KEY, JSON.stringify(cfg));
+          else localStorage.removeItem(SB_CFG_KEY);
+        } catch {}
+      }
+      function setSbStatus(label, tone, msg) {
+        const pill = $("#sb-status-pill");
+        if (pill) { pill.textContent = label; pill.className = "pill " + (tone || ""); }
+        const log = $("#sb-log");
+        if (log && msg) log.textContent = msg;
+      }
+      function initSbClient(url, key) {
+        if (!window.supabase || !url || !key) return null;
+        return window.supabase.createClient(url.trim(), key.trim());
+      }
+      async function sbConnectAndTest() {
+        const url = $("#sb-url").value.trim();
+        const key = $("#sb-key").value.trim();
+        if (!url || !key) { toast("Enter both Supabase URL and Anon Key."); return; }
+        if (!window.supabase) { setSbStatus("Offline", "amber", "Supabase SDK could not load (no internet). Staying in Local Mode."); return; }
+        setSbStatus("Testing...", "blue", "Connecting to Supabase...");
+        try {
+          const client = initSbClient(url, key);
+          const { error } = await client.from("farmers").select("id").limit(1);
+          if (error) throw error;
+          sbClient = client;
+          saveSbCfg({ url, key });
+          setSbStatus("Connected", "green", "Connected! Shared tables ready for sync with Kisan IVR Studio.");
+          toast("Supabase connected!");
+        } catch (err) {
+          sbClient = null;
+          setSbStatus("Error", "red", "Connection failed: " + (err.message || err));
+          toast("Supabase connection failed.");
+        }
+      }
+      async function sbPushAll() {
+        if (!sbClient) { toast("Connect to Supabase first."); return; }
+        setSbStatus("Pushing...", "blue", "Uploading farmers, crops, and bookings...");
+        try {
+          const farmerRows = state.farmers.map(f => ({
+            id: String(f.id), phone: String(f.phone || ""), name: String(f.name || ""),
+            father: String(f.father || ""), village: String(f.village || ""),
+            district: String(f.district || ""), state: String(f.state || "Bihar"),
+            acres: Number(f.acres || 0), crop: String(f.crop || "Paddy"),
+            est_qty: Number(f.estQty || 0), center: String(f.center || "Central Mandi"),
+            priority: String(f.priority || "Standard"), aadhaar: String(f.aadhaar || "XXXX XXXX 0000")
+          }));
+          if (farmerRows.length) {
+            const { error } = await sbClient.from("farmers").upsert(farmerRows, { onConflict: "id" });
+            if (error) throw error;
+          }
+          const cropRows = state.crops.map(c => ({
+            id: String(c.id), name_en: String(c.crop), base_price: c.price != null ? Number(c.price) : null,
+            season: String(c.season || ""), note: String(c.note || "")
+          }));
+          if (cropRows.length) {
+            const { error } = await sbClient.from("crops").upsert(cropRows, { onConflict: "id" });
+            if (error) throw error;
+          }
+          const bookingRows = state.bookings.map(b => ({
+            id: String(b.ref || "portal-" + b.token), token: b.token ? Number(b.token) : null,
+            ref: String(b.ref || ""), farmer_id: farmerRows.some(f => f.id === b.farmerId) ? b.farmerId : null,
+            farmer_name: String(b.farmer || ""), village: String(b.village || ""),
+            mandi: String(b.mandi || ""), crop: String(b.crop || ""),
+            quantity: Number(b.qty || 0), booking_date: String(b.date || ""),
+            slot_label: String(b.slot || ""), status: String(b.status || "pending"),
+            priority: String(b.priority || "Standard"), source: "Portal",
+            buyer: String(b.buyer || ""), buyer_price: b.buyerPrice != null ? Number(b.buyerPrice) : null,
+            vehicle: String(b.vehicle || ""), driver: String(b.driver || ""), notes: String(b.notes || "")
+          }));
+          if (bookingRows.length) {
+            const { error } = await sbClient.from("bookings").upsert(bookingRows, { onConflict: "id" });
+            if (error) throw error;
+          }
+          setSbStatus("Synced", "green", `Pushed ${farmerRows.length} farmers, ${cropRows.length} crops, and ${bookingRows.length} bookings to Supabase.`);
+          toast("Pushed local data to Supabase!");
+        } catch (err) {
+          setSbStatus("Sync Error", "red", "Push failed: " + (err.message || err));
+          toast("Push failed — check RLS/schema.");
+        }
+      }
+      async function sbPullAll() {
+        if (!sbClient) { toast("Connect to Supabase first."); return; }
+        setSbStatus("Pulling...", "blue", "Downloading live data from Supabase...");
+        try {
+          const [fRes, cRes, bRes] = await Promise.all([
+            sbClient.from("farmers").select("*").order("updated_at", { ascending: false }),
+            sbClient.from("crops").select("*"),
+            sbClient.from("bookings").select("*").order("created_at", { ascending: false })
+          ]);
+          if (fRes.error) throw fRes.error;
+          if (cRes.error) throw cRes.error;
+          if (bRes.error) throw bRes.error;
+          if (fRes.data && fRes.data.length) {
+            state.farmers = fRes.data.map(r => ({
+              id: r.id, name: r.name, father: r.father || "", village: r.village || "",
+              district: r.district || "", state: r.state || "", phone: r.phone || "",
+              acres: Number(r.acres || 0), crop: r.crop || "Paddy", estQty: Number(r.est_qty || 0),
+              aadhaar: r.aadhaar || "XXXX XXXX 0000", priority: r.priority || "Standard", center: r.center || "Central Mandi"
+            }));
+          }
+          if (cRes.data && cRes.data.length) {
+            state.crops = cRes.data.map(r => ({
+              id: r.id, crop: r.name_en, price: r.base_price != null ? Number(r.base_price) : null,
+              season: r.season || "—", note: r.note || "MSP"
+            }));
+          }
+          if (bRes.data && bRes.data.length) {
+            state.bookings = bRes.data.map((r, i) => ({
+              token: r.token || (1000 + i), ref: r.ref || r.id, farmerId: r.farmer_id || "",
+              farmer: r.farmer_name, village: r.village || "", mandi: r.mandi || "",
+              crop: r.crop, date: r.booking_date, slot: r.slot_label, qty: Number(r.quantity || 0),
+              status: String(r.status || "pending").toLowerCase(), priority: r.priority || "Standard",
+              buyer: r.buyer || "", agency: "", buyerPhone: "", license: "", buyerStatus: r.buyer ? "approved" : "none",
+              buyerQty: r.quantity || null, buyerPrice: r.buyer_price != null ? Number(r.buyer_price) : null,
+              driver: r.driver || "", driverPhone: "", vehicle: r.vehicle || "", vehicleType: "",
+              notes: r.notes || "", createdAt: r.created_at || new Date().toISOString()
+            }));
+          }
+          saveState();
+          renderAll();
+          setSbStatus("Synced", "green", `Pulled ${fRes.data.length} farmers, ${cRes.data.length} crops, and ${bRes.data.length} bookings from Supabase.`);
+          toast("Pulled latest data from Supabase!");
+        } catch (err) {
+          setSbStatus("Sync Error", "red", "Pull failed: " + (err.message || err));
+          toast("Pull failed — check Supabase URL/key.");
+        }
+      }
+      function initSupabaseUi() {
+        const cfg = loadSbCfg();
+        if (cfg && cfg.url && cfg.key) {
+          if ($("#sb-url")) $("#sb-url").value = cfg.url;
+          if ($("#sb-key")) $("#sb-key").value = cfg.key;
+          if (window.supabase) {
+            sbClient = initSbClient(cfg.url, cfg.key);
+            setSbStatus("Ready", "blue", "Saved Supabase credentials loaded. Click Pull or Push to sync.");
+          }
+        }
+        const btnC = $("#btn-sb-connect"); if (btnC) btnC.onclick = sbConnectAndTest;
+        const btnP = $("#btn-sb-push"); if (btnP) btnP.onclick = sbPushAll;
+        const btnL = $("#btn-sb-pull"); if (btnL) btnL.onclick = sbPullAll;
+        const btnD = $("#btn-sb-disconnect"); if (btnD) btnD.onclick = () => {
+          sbClient = null; saveSbCfg(null);
+          $("#sb-url").value = ""; $("#sb-key").value = "";
+          setSbStatus("Local Mode", "", "Disconnected. Running locally on localStorage.");
+          toast("Disconnected from Supabase.");
+        };
+      }
+      let sbPushTimer = null, sbBusy = false, sbPollTimer = null, sbChannel = null;
+      function scheduleSbAutoPush() {
+        if (!sbClient || sbBusy) return;
+        clearTimeout(sbPushTimer);
+        sbPushTimer = setTimeout(() => { sbPushSilent(); }, 700);
+      }
+      async function sbPushSilent() {
+        if (!sbClient || sbBusy) return;
+        sbBusy = true;
+        try {
+          await sbPushAll();
+          setSbStatus("Live · Auto-Sync", "green", "Auto-synced to Supabase! Live updates enabled with Kisan IVR Studio.");
+        } finally {
+          sbBusy = false;
+        }
+      }
+      async function sbPullSilent() {
+        if (!sbClient || sbBusy) return;
+        sbBusy = true;
+        try {
+          const [fRes, cRes, bRes] = await Promise.all([
+            sbClient.from("farmers").select("*").order("updated_at", { ascending: false }),
+            sbClient.from("crops").select("*"),
+            sbClient.from("bookings").select("*").order("created_at", { ascending: false })
+          ]);
+          if (fRes.error || cRes.error || bRes.error) return;
+          if (fRes.data && fRes.data.length) {
+            state.farmers = fRes.data.map(r => ({
+              id: r.id, name: r.name, father: r.father || "", village: r.village || "",
+              district: r.district || "", state: r.state || "", phone: r.phone || "",
+              acres: Number(r.acres || 0), crop: r.crop || "Paddy", estQty: Number(r.est_qty || 0),
+              aadhaar: r.aadhaar || "XXXX XXXX 0000", priority: r.priority || "Standard", center: r.center || "Central Mandi"
+            }));
+          }
+          if (cRes.data && cRes.data.length) {
+            state.crops = cRes.data.map(r => ({
+              id: r.id, crop: r.name_en, price: r.base_price != null ? Number(r.base_price) : null,
+              season: r.season || "—", note: r.note || "MSP"
+            }));
+          }
+          if (bRes.data) {
+            state.bookings = bRes.data.map((r, i) => ({
+              token: r.token || (1000 + i), ref: r.ref || r.id, farmerId: r.farmer_id || "",
+              farmer: r.farmer_name, village: r.village || "", mandi: r.mandi || "",
+              crop: r.crop, date: r.booking_date, slot: r.slot_label, qty: Number(r.quantity || 0),
+              status: String(r.status || "pending").toLowerCase(), priority: r.priority || "Standard",
+              buyer: r.buyer || "", agency: "", buyerPhone: "", license: "", buyerStatus: r.buyer ? "approved" : "none",
+              buyerQty: r.quantity || null, buyerPrice: r.buyer_price != null ? Number(r.buyer_price) : null,
+              driver: r.driver || "", driverPhone: "", vehicle: r.vehicle || "", vehicleType: "",
+              notes: r.notes || "", createdAt: r.created_at || new Date().toISOString()
+            }));
+          }
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+          renderAll();
+          setSbStatus("Live · Auto-Sync", "green", "Live auto-sync active — new IVR bookings appear here automatically.");
+        } finally {
+          sbBusy = false;
+        }
+      }
+      function startSbAutoSync() {
+        if (!sbClient) return;
+        clearInterval(sbPollTimer);
+        sbPollTimer = setInterval(() => { if (sbClient && !sbBusy) sbPullSilent(); }, 5000);
+        try {
+          if (sbChannel) sbClient.removeChannel(sbChannel);
+          sbChannel = sbClient.channel("portal-live-sync")
+            .on("postgres_changes", { event: "*", schema: "public", table: "bookings" }, () => sbPullSilent())
+            .on("postgres_changes", { event: "*", schema: "public", table: "farmers" }, () => sbPullSilent())
+            .on("postgres_changes", { event: "*", schema: "public", table: "crops" }, () => sbPullSilent())
+            .subscribe();
+        } catch {}
+      }
+      const origPortalConnect = sbConnectAndTest;
+      sbConnectAndTest = async function() {
+        await origPortalConnect();
+        if (sbClient) { await sbPullSilent(); startSbAutoSync(); }
+      };
+      initSupabaseUi();
+      if (sbClient) { sbPullSilent(); startSbAutoSync(); }
+
+      /* Init */
+      applyTheme();
+      renderLandingPreview();
+    })();
+  </script>
+</body>
+</html>
