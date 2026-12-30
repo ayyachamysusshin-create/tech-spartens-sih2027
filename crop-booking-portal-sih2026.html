@@ -661,6 +661,29 @@
             <button class="btn" type="submit" id="signin-submit-btn" style="width:100%">Sign in to workspace</button>
             <p id="signin-msg" role="alert" style="margin:0;font-size:12px;color:var(--muted);min-height:18px"></p>
           </form>
+          <div style="margin-top:12px">
+            <button class="btn secondary" type="button" id="btn-show-request-access" style="width:100%">Request Official Access</button>
+          </div>
+          <form id="request-access-form" style="display:none;gap:12px;margin-top:12px" autocomplete="off">
+            <div style="padding:10px 12px;border-radius:10px;background:var(--green-wash);border:1px solid rgba(44,106,67,.25);font-size:12px;color:var(--ink-soft)">
+              New officials submit a request here. You can only log in <strong>after the portal owner approves</strong> your email.
+            </div>
+            <label class="field">Full name
+              <input class="input" id="req-name" type="text" placeholder="e.g., Ramesh Kumar" required>
+            </label>
+            <label class="field">Official email
+              <input class="input" id="req-email" type="email" placeholder="name@gmail.com or .gov.in" required autocomplete="email">
+            </label>
+            <label class="field">Center / Department
+              <input class="input" id="req-center" type="text" placeholder="e.g., Sivaganga Procurement Centre" required>
+            </label>
+            <label class="field">Create password (6+ chars)
+              <input class="input" id="req-pass" type="password" placeholder="Choose a strong password" minlength="6" required autocomplete="new-password">
+            </label>
+            <button class="btn" type="submit" id="req-submit-btn" style="width:100%">Submit Access Request</button>
+            <button class="btn ghost" type="button" id="btn-back-to-signin" style="width:100%">← Back to Sign In</button>
+            <p id="req-msg" role="alert" style="margin:0;font-size:12px;color:var(--muted);min-height:18px"></p>
+          </form>
           <details id="signin-sb-setup" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--muted)">
             <summary style="cursor:pointer;font-weight:600;color:var(--ink-soft)">Connect Supabase on this browser</summary>
             <div style="display:grid;gap:8px;margin-top:10px">
@@ -1066,6 +1089,21 @@
 
           <!-- VIEW 7: STAFF & AUDIT LOG -->
           <div class="view-panel" id="view-staff">
+            <section class="panel" id="owner-requests-panel" style="margin-bottom:16px">
+              <div class="panel-head" style="padding:16px 18px;margin:0;border-bottom:1px solid var(--line)">
+                <div>
+                  <h2>Pending Access Requests <span class="pill amber" id="req-pending-count" style="margin-left:6px">0</span></h2>
+                  <p>New officials who click "Request Official Access" appear here. Only the owner/admin can approve or reject them.</p>
+                </div>
+                <button class="btn secondary small" id="btn-refresh-requests" type="button">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table class="compact-table">
+                  <thead><tr><th>Name</th><th>Email</th><th>Center / Dept</th><th>Status</th><th>Requested</th><th>Owner Decision</th></tr></thead>
+                  <tbody id="access-requests-tbody"><tr><td colspan="6" style="color:var(--muted);padding:16px">Sign in as owner/admin with Supabase connected to load requests.</td></tr></tbody>
+                </table>
+              </div>
+            </section>
             <section class="panel">
               <div class="panel-head" style="padding:16px 18px;margin:0;border-bottom:1px solid var(--line)">
                 <div>
@@ -1950,6 +1988,9 @@
       /* Staff & Audit */
       function renderStaffAndAudit() {
         const isAdmin = currentUser.role === "admin";
+        const reqPanel = $("#owner-requests-panel");
+        if (reqPanel) reqPanel.style.display = isAdmin ? "" : "none";
+        if (isAdmin && typeof loadAccessRequests === "function") loadAccessRequests();
         $("#staff-tbody").innerHTML = state.staff.map(s => `<tr>
           <td class="cell-main">${esc(s.name)} ${s.email === currentUser.email ? `<span class="pill green">You</span>` : ""}</td>
           <td>${esc(s.email)}</td>
@@ -2656,6 +2697,184 @@
       $("#farmer-search").addEventListener("input", renderFarmers);
       $("#audit-search").addEventListener("input", renderStaffAndAudit);
       $("#overview-date-select").addEventListener("change", renderOverviewSlots);
+      const btnShowReq = $("#btn-show-request-access");
+      const btnBackSignin = $("#btn-back-to-signin");
+      const signinFormEl = $("#signin-form");
+      const reqFormEl = $("#request-access-form");
+      if (btnShowReq && reqFormEl && signinFormEl) {
+        btnShowReq.addEventListener("click", () => {
+          signinFormEl.style.display = "none";
+          btnShowReq.style.display = "none";
+          reqFormEl.style.display = "grid";
+          $("#signin-heading").textContent = "Request Official Access";
+          const rm = $("#req-msg"); if (rm) rm.textContent = "";
+        });
+      }
+      if (btnBackSignin && reqFormEl && signinFormEl) {
+        btnBackSignin.addEventListener("click", () => {
+          reqFormEl.style.display = "none";
+          signinFormEl.style.display = "grid";
+          if (btnShowReq) btnShowReq.style.display = "";
+          $("#signin-heading").textContent = "Portal Sign In";
+        });
+      }
+
+      if (reqFormEl) {
+        reqFormEl.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const fullName = ($("#req-name")?.value || "").trim();
+          const email = ($("#req-email")?.value || "").trim().toLowerCase();
+          const centerName = ($("#req-center")?.value || "").trim();
+          const password = $("#req-pass")?.value || "";
+          const msg = $("#req-msg");
+          const btn = $("#req-submit-btn");
+          const showReqErr = (t) => {
+            if (msg) { msg.style.color = "var(--red)"; msg.textContent = t; }
+            if (btn) { btn.disabled = false; btn.textContent = "Submit Access Request"; }
+          };
+          if (!sbClient || !sbClient.auth) {
+            const savedCfg = loadSbCfg();
+            if (savedCfg && savedCfg.url && savedCfg.key && window.supabase) {
+              sbClient = initSbClient(savedCfg.url, savedCfg.key);
+            }
+          }
+          if (!sbClient || !sbClient.auth) {
+            const det = $("#signin-sb-setup"); if (det) det.open = true;
+            showReqErr("Supabase is not connected yet. Open 'Connect Supabase' below first.");
+            return;
+          }
+          if (msg) { msg.style.color = "var(--muted)"; msg.textContent = "Sending access request..."; }
+          if (btn) { btn.disabled = true; btn.textContent = "Submitting..."; }
+          try {
+            const { data: suData, error: suErr } = await sbClient.auth.signUp({ email, password });
+            if (suErr && !String(suErr.message || "").toLowerCase().includes("already registered")) {
+              showReqErr("Could not create request: " + (suErr.message || suErr));
+              return;
+            }
+            const userId = suData?.user?.id || null;
+            const { error: insErr } = await sbClient.from("access_requests").insert({
+              user_id: userId,
+              full_name: fullName,
+              email,
+              center_name: centerName,
+              status: "pending"
+            });
+            if (insErr) {
+              const m = String(insErr.message || insErr);
+              if (m.toLowerCase().includes("duplicate") || m.toLowerCase().includes("unique")) {
+                showReqErr("A request for this email already exists. Please wait for owner approval.");
+              } else {
+                showReqErr("Could not save request: " + m);
+              }
+              return;
+            }
+            try { await sbClient.auth.signOut(); } catch {}
+            reqFormEl.reset();
+            if (msg) {
+              msg.style.color = "var(--green)";
+              msg.textContent = "Request sent! You will be able to log in once the portal owner approves your email.";
+            }
+            if (btn) { btn.disabled = false; btn.textContent = "Submit Access Request"; }
+            toast("Access request sent to portal owner.");
+          } catch (err) {
+            showReqErr("Network error sending request. Try again.");
+          }
+        });
+      }
+
+      let accessReqBusy = false;
+      async function loadAccessRequests() {
+        const tbody = $("#access-requests-tbody");
+        const badge = $("#req-pending-count");
+        if (!tbody || accessReqBusy) return;
+        if (!sbClient || !sbClient.auth || currentUser.role !== "admin") return;
+        accessReqBusy = true;
+        try {
+          const { data, error } = await sbClient
+            .from("access_requests")
+            .select("id, full_name, email, center_name, status, assigned_role, requested_at")
+            .order("requested_at", { ascending: false });
+          if (error) {
+            tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);padding:14px">Run <code>supabase-access-requests.sql</code> in Supabase SQL Editor to enable approval queue. (${esc(error.message)})</td></tr>`;
+            if (badge) badge.textContent = "!";
+            return;
+          }
+          const rows = data || [];
+          const pendingCount = rows.filter(r => r.status === "pending").length;
+          if (badge) {
+            badge.textContent = String(pendingCount);
+            badge.className = "pill " + (pendingCount > 0 ? "amber" : "green");
+          }
+          if (!rows.length) {
+            tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);padding:14px">No access requests yet.</td></tr>`;
+            return;
+          }
+          tbody.innerHTML = rows.map(r => {
+            const dt = r.requested_at ? new Date(r.requested_at).toLocaleString() : "-";
+            const stPill = r.status === "approved"
+              ? `<span class="pill green">Approved (${esc(r.assigned_role || "official")})</span>`
+              : r.status === "rejected"
+                ? `<span class="pill red">Rejected</span>`
+                : `<span class="pill amber">Pending</span>`;
+            const actions = r.status === "pending"
+              ? `<div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button class="btn xs" type="button" data-approve-req="${esc(r.id)}" data-approve-role="official">Approve Official</button>
+                  <button class="btn secondary xs" type="button" data-approve-req="${esc(r.id)}" data-approve-role="admin">Approve Admin</button>
+                  <button class="btn danger-outline xs" type="button" data-reject-req="${esc(r.id)}">Reject</button>
+                </div>`
+              : `<span style="font-size:11px;color:var(--muted)">Reviewed</span>`;
+            return `<tr>
+              <td class="cell-main">${esc(r.full_name)}</td>
+              <td>${esc(r.email)}</td>
+              <td>${esc(r.center_name)}</td>
+              <td>${stPill}</td>
+              <td style="font-size:11.5px;color:var(--muted)">${esc(dt)}</td>
+              <td>${actions}</td>
+            </tr>`;
+          }).join("");
+        } finally {
+          accessReqBusy = false;
+        }
+      }
+
+      const btnRefreshReq = $("#btn-refresh-requests");
+      if (btnRefreshReq) btnRefreshReq.addEventListener("click", () => loadAccessRequests());
+
+      document.addEventListener("click", async (e) => {
+        const approveBtn = e.target.closest("[data-approve-req]");
+        if (approveBtn) {
+          const id = approveBtn.dataset.approveReq;
+          const role = approveBtn.dataset.approveRole || "official";
+          approveBtn.disabled = true;
+          try {
+            const { error } = await sbClient.rpc("approve_access_request", { p_request_id: id, p_role: role });
+            if (error) { toast("Approval failed: " + error.message); approveBtn.disabled = false; return; }
+            logAudit("SEC", "access approved", `Request ${id} approved as ${role}`);
+            toast(`Approved as ${role}! They can now sign in.`);
+            loadAccessRequests();
+          } catch (err) {
+            toast("Approval error: " + (err.message || err));
+            approveBtn.disabled = false;
+          }
+          return;
+        }
+        const rejectBtn = e.target.closest("[data-reject-req]");
+        if (rejectBtn) {
+          const id = rejectBtn.dataset.rejectReq;
+          rejectBtn.disabled = true;
+          try {
+            const { error } = await sbClient.rpc("reject_access_request", { p_request_id: id });
+            if (error) { toast("Reject failed: " + error.message); rejectBtn.disabled = false; return; }
+            logAudit("SEC", "access rejected", `Request ${id} rejected`);
+            toast("Access request rejected.");
+            loadAccessRequests();
+          } catch (err) {
+            toast("Reject error: " + (err.message || err));
+            rejectBtn.disabled = false;
+          }
+        }
+      });
+
       const loginSbSaveBtn = $("#login-sb-save-btn");
       if (loginSbSaveBtn) {
         loginSbSaveBtn.addEventListener("click", () => {
